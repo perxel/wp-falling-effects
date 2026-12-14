@@ -1,6 +1,6 @@
 # 001: Perxel Falling Effects v1 (WebGL snow, petals, any falling object)
 
-Written: 2026-12-14. Status: Draft
+Written: 2026-12-14. Status: Approved 2026-12-14
 Depends on: none
 Related: `CLAUDE.md` (starter rules: naming, compliance, releasing), `.wordpress-org/README.md` (listing art sizes). A client install follows in a separate private plan in that client's repo; nothing client-specific belongs in this public repo.
 
