@@ -22,7 +22,7 @@ The other plugins: Weather Effect 5k+, WP Snow Effect 4k+, Snow Storm, Christmas
 
 ## How to run (end to end, new session)
 
-Say **"run plan 001"** in `~/PHUC-LOCAL/perxel/wp-falling-effects`. The run follows every step to the end without asking (perxel-plans: "Every plan runs end to end").
+Say **"run plan 001"** in `~/PHUC-LOCAL/perxel/wp-falling-effects`. The run follows every step to the end without asking (perxel-plans: "Every plan runs end to end"). It may also be run as Part A of a client's install plan, from another folder: then every git command targets this repo by absolute path, and the client plan's single caffeinate replaces this plan's own.
 
 ## Owner decisions (2026-12-14)
 
