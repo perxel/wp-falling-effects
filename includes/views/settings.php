@@ -26,7 +26,10 @@ if ( isset( $pxfe_messages[ $flash ] ) ) {
 	Admin::kit( \Perxel_UI::notice( $pxfe_messages[ $flash ][0], esc_html( $pxfe_messages[ $flash ][1] ), array( 'dismissible' => true ) ) );
 }
 
-// Status.
+// Status. Every setting lives in one place: the effect, cursor, audience, end
+// date and the on/off switches in the admin bar's ❄ menu; the look and motion
+// in the fine-tuning panel; the rest on this page. Here the first two are only
+// summarised, with a way to get to them.
 $pxfe_status  = Schedule::status( $settings );
 $pxfe_fmt     = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 $pxfe_when    = static function ( $ts ) use ( $pxfe_fmt ) {
@@ -34,7 +37,7 @@ $pxfe_when    = static function ( $ts ) use ( $pxfe_fmt ) {
 };
 $pxfe_options = Admin::option_labels();
 if ( ! $settings['enabled'] ) {
-	$pxfe_state = array( 'muted', __( 'Off', 'perxel-falling-effects' ), __( 'The effect is turned off.', 'perxel-falling-effects' ) );
+	$pxfe_state = array( 'muted', __( 'Paused', 'perxel-falling-effects' ), __( 'Nobody sees it until you untick "Pause the effect".', 'perxel-falling-effects' ) );
 } elseif ( 'active' === $pxfe_status['state'] ) {
 	/* translators: %s: end date and time. */
 	$pxfe_state = array( 'good', __( 'Active now', 'perxel-falling-effects' ), null === $pxfe_status['end'] ? __( 'No end date.', 'perxel-falling-effects' ) : sprintf( __( 'Until %s.', 'perxel-falling-effects' ), $pxfe_when( $pxfe_status['end'] ) ) );
@@ -42,62 +45,80 @@ if ( ! $settings['enabled'] ) {
 	/* translators: %s: start date and time. */
 	$pxfe_state = array( 'warn', __( 'Scheduled', 'perxel-falling-effects' ), sprintf( __( 'Starts %s.', 'perxel-falling-effects' ), $pxfe_when( $pxfe_status['start'] ) ) );
 } else {
-	$pxfe_state = array( 'muted', __( 'Ended', 'perxel-falling-effects' ), __( 'The date window is over. Set new dates below.', 'perxel-falling-effects' ) );
+	$pxfe_state = array( 'muted', __( 'Ended', 'perxel-falling-effects' ), __( 'Its dates are over. Set a new end date in the admin bar, or new dates below.', 'perxel-falling-effects' ) );
 }
-$pxfe_audience = 'everyone' === $settings['audience']
-	? __( 'Everyone sees it.', 'perxel-falling-effects' )
-	: ( 'admins' === $settings['audience'] ? __( 'Preview: only administrators see it.', 'perxel-falling-effects' ) : ( 'users' === $settings['audience']
-		/* translators: %s: comma-separated usernames. */
-		? sprintf( __( 'Preview: only these users see it: %s.', 'perxel-falling-effects' ), implode( ', ', $settings['audience_users'] ) )
-		: __( 'Preview: only logged-in users see it.', 'perxel-falling-effects' ) ) );
-$pxfe_tune_url = add_query_arg( 'pxfe-tune', '1', 'only' === $settings['where'] && $settings['pages'] && $settings['pages'][0] ? get_permalink( $settings['pages'][0] ) : home_url( '/' ) );
-$pxfe_gen_form = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">'
-	. '<input type="hidden" name="action" value="pxfe_generate" />'
-	. wp_nonce_field( 'pxfe_generate', '_wpnonce', true, false )
-	. '<button type="submit" class="button">' . esc_html__( 'Generate new look', 'perxel-falling-effects' ) . '</button></form> '
-	. '<a class="button button-primary" target="_blank" rel="noopener" href="' . esc_url( $pxfe_tune_url ) . '">' . esc_html__( 'Open live tuner', 'perxel-falling-effects' ) . '</a>';
+if ( 'users' === $settings['audience'] ) {
+	/* translators: %s: comma-separated usernames. */
+	$pxfe_who = $settings['audience_users'] ? sprintf( __( 'only %s', 'perxel-falling-effects' ), implode( ', ', $settings['audience_users'] ) ) : __( 'nobody (no user chosen)', 'perxel-falling-effects' );
+} else {
+	$pxfe_who = array(
+		'everyone'  => __( 'everyone (public)', 'perxel-falling-effects' ),
+		'logged-in' => __( 'all logged-in users', 'perxel-falling-effects' ),
+		'admins'    => __( 'all admins', 'perxel-falling-effects' ),
+	)[ $settings['audience'] ] ?? $settings['audience'];
+}
+$pxfe_onoff   = static function ( $on ) {
+	return $on ? __( 'on', 'perxel-falling-effects' ) : __( 'off', 'perxel-falling-effects' );
+};
+$pxfe_preset  = preg_replace( '/\s*\(.*\)$/u', '', $pxfe_options['preset'][ $settings['preset'] ] ?? $settings['preset'] );
+$pxfe_home    = 'only' === $settings['where'] && $settings['pages'] && $settings['pages'][0] ? get_permalink( $settings['pages'][0] ) : home_url( '/' );
+$pxfe_open    = '<a class="button" target="_blank" rel="noopener" href="' . esc_url( $pxfe_home ) . '">' . esc_html__( 'Open the site', 'perxel-falling-effects' ) . '</a>';
+$pxfe_tune    = '<a class="button button-primary" target="_blank" rel="noopener" href="' . esc_url( add_query_arg( 'pxfe-tune', '1', $pxfe_home ) ) . '">' . esc_html__( 'Open fine-tuning panel', 'perxel-falling-effects' ) . '</a>';
+$pxfe_colours = implode( ', ', wp_list_pluck( $settings['colors'], 'c' ) );
+$pxfe_look    = sprintf(
+	/* translators: 1: colours, 2: density, 3: smallest size, 4: largest size, 5: fall speed, 6: wind. */
+	__( 'Colour %1$s · density %2$s · size %3$s–%4$s px · speed %5$s · wind %6$s', 'perxel-falling-effects' ),
+	$pxfe_colours,
+	$settings['density'],
+	$settings['size_min'],
+	$settings['size_max'],
+	$settings['speed'],
+	$settings['wind']
+);
 
 Admin::kit(
 	\Perxel_UI::rows(
 		array(
 			array(
-				'title'        => __( 'Status', 'perxel-falling-effects' ),
-				'title_action' => $pxfe_gen_form,
+				'title'        => __( 'Now', 'perxel-falling-effects' ),
+				'title_action' => $pxfe_open,
 				'rows'         => array(
 					array(
 						'icon'    => $pxfe_state[0],
 						'label'   => $pxfe_state[1],
 						'sub'     => esc_html( $pxfe_state[2] ),
-						'content' => esc_html( $pxfe_options['preset'][ $settings['preset'] ] ),
+						'content' => esc_html( $pxfe_preset ),
 					),
 					array(
-						'label'   => __( 'Where', 'perxel-falling-effects' ),
-						'sub'     => esc_html( $pxfe_audience ),
-						'content' => esc_html( $pxfe_options['where'][ $settings['where'] ] ),
-						'tone'    => 'everyone' === $settings['audience'] ? '' : 'warn',
+						'label'   => __( 'Set in the admin bar', 'perxel-falling-effects' ),
+						'sub'     => esc_html__( 'Open any page of the site and use the ❄ menu at the top: effect, cursor, who sees it, when it turns off, settle, pause and hide on phones.', 'perxel-falling-effects' ),
+						'content' => esc_html(
+							sprintf(
+								/* translators: 1: cursor mode, 2: who sees it, 3: settle on/off, 4: hide on phones on/off. */
+								__( 'Cursor: %1$s · seen by %2$s · settle %3$s · phones %4$s', 'perxel-falling-effects' ),
+								$pxfe_options['interaction'][ $settings['interaction'] ] ?? $settings['interaction'],
+								$pxfe_who,
+								$pxfe_onoff( $settings['settle'] ),
+								$settings['hide_phones'] ? __( 'hidden', 'perxel-falling-effects' ) : __( 'shown', 'perxel-falling-effects' )
+							)
+						),
+					),
+				),
+			),
+			array(
+				'title'        => __( 'Look and motion', 'perxel-falling-effects' ),
+				'title_action' => $pxfe_tune,
+				'rows'         => array(
+					array(
+						'label'   => __( 'Set in the fine-tuning panel', 'perxel-falling-effects' ),
+						'sub'     => esc_html__( 'Colour, amount, size, speed, wind, outline and the finer numbers, changed while you watch them on the page. Its Save stores them.', 'perxel-falling-effects' ),
+						'content' => esc_html( $pxfe_look ),
 					),
 				),
 			),
 		)
 	)
 );
-
-// Colours: up to 4 pickers with weights.
-$pxfe_colors = '';
-for ( $pxfe_i = 0; $pxfe_i < 4; $pxfe_i++ ) {
-	$pxfe_c       = $settings['colors'][ $pxfe_i ] ?? array(
-		'c' => '',
-		'w' => 1,
-	);
-	$pxfe_colors .= '<span class="pxfe-color">' . \Perxel_UI::color(
-		array(
-			'name'  => 'pxfe[colors_c][' . $pxfe_i . ']',
-			'value' => $pxfe_c['c'],
-			/* translators: %d: colour number. */
-			'label' => sprintf( __( 'Colour %d', 'perxel-falling-effects' ), $pxfe_i + 1 ),
-		)
-	) . '<input type="number" class="small-text" min="0" max="10" step="0.5" name="pxfe[colors_w][' . $pxfe_i . ']" value="' . esc_attr( (string) $pxfe_c['w'] ) . '" aria-label="' . esc_attr__( 'Weight', 'perxel-falling-effects' ) . '" /></span>';
-}
 
 // Chosen pages: a filterable multi-select.
 $pxfe_pages = '<span class="pxfe-pages"><input type="search" class="pxfe-pages__filter" placeholder="' . esc_attr__( 'Filter…', 'perxel-falling-effects' ) . '" aria-label="' . esc_attr__( 'Filter pages', 'perxel-falling-effects' ) . '" />'
@@ -107,14 +128,36 @@ foreach ( Admin::page_choices() as $pxfe_id => $pxfe_title ) {
 }
 $pxfe_pages .= '</select></span>';
 
+// Repeat: once, every year or the Tết dates (two settings, one choice).
+$pxfe_repeat_now = $settings['tet'] ? 'tet' : ( $settings['yearly'] ? 'yearly' : 'once' );
+$pxfe_repeat     = '<select name="pxfe[repeat]" class="pxfe-repeat" aria-label="' . esc_attr__( 'Repeat', 'perxel-falling-effects' ) . '">';
+foreach (
+	array(
+		'once'   => __( 'Once (these dates)', 'perxel-falling-effects' ),
+		'yearly' => __( 'Every year (same dates)', 'perxel-falling-effects' ),
+		'tet'    => __( 'Every Tết (lunar new year dates)', 'perxel-falling-effects' ),
+	) as $pxfe_k => $pxfe_v
+) {
+	$pxfe_repeat .= '<option value="' . esc_attr( $pxfe_k ) . '"' . selected( $pxfe_repeat_now, $pxfe_k, false ) . '>' . esc_html( $pxfe_v ) . '</option>';
+}
+$pxfe_repeat .= '</select>';
+
 $pxfe_row  = static function ( $key ) use ( $settings ) {
 	return Admin::row( $key, $settings );
 };
 $pxfe_lbl  = Admin::labels();
 $pxfe_imgs = wp_list_pluck( $settings['images'], 'id' );
+$pxfe_only = static function ( array $row, $marker ) {
+	$row['sub'] = ( $row['sub'] ?? '' ) . '<span class="' . esc_attr( $marker ) . '"></span>';
+	return $row;
+};
+// The fields this form owns; saving touches only these.
+$pxfe_fields = 'start,repeat,tet_before,tet_after,where,pages,images,images_w,phone_density,reduced_motion,toggle,toggle_corner,z_index,dpr_cap,auto_lower';
+$pxfe_tech   = \Perxel_UI::rows( array_map( $pxfe_row, array( 'z_index', 'dpr_cap', 'auto_lower' ) ) );
 ?>
 <form id="pxfe-settings-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-pxui-dirty-guard>
 	<input type="hidden" name="action" value="pxfe_save_settings" />
+	<input type="hidden" name="pxfe[_fields]" value="<?php echo esc_attr( $pxfe_fields ); ?>" />
 	<?php wp_nonce_field( 'pxfe_save_settings' ); ?>
 
 	<?php
@@ -122,14 +165,41 @@ $pxfe_imgs = wp_list_pluck( $settings['images'], 'id' );
 		\Perxel_UI::rows(
 			array(
 				array(
-					'title' => __( 'Effect', 'perxel-falling-effects' ),
+					'title' => __( 'When', 'perxel-falling-effects' ),
+					/* translators: %s: timezone name. */
+					'note'  => esc_html( sprintf( __( 'Times are in the site\'s timezone (%s). When it turns off is set in the admin bar.', 'perxel-falling-effects' ), wp_timezone_string() ) ),
 					'rows'  => array(
-						$pxfe_row( 'enabled' ),
-						$pxfe_row( 'preset' ),
-						$pxfe_row( 'seed' ),
+						$pxfe_row( 'start' ),
+						array(
+							'label'   => __( 'Repeat', 'perxel-falling-effects' ),
+							'sub'     => esc_html__( 'Tết uses the lunar new year table (2027–2040) instead of the start and end dates.', 'perxel-falling-effects' ),
+							'content' => $pxfe_repeat,
+						),
+						$pxfe_only( $pxfe_row( 'tet_before' ), 'pxfe-when-tet' ),
+						$pxfe_only( $pxfe_row( 'tet_after' ), 'pxfe-when-tet' ),
+					),
+				),
+				array(
+					'title' => __( 'Where', 'perxel-falling-effects' ),
+					'rows'  => array(
+						$pxfe_row( 'where' ),
+						$pxfe_only(
+							array(
+								'label'   => $pxfe_lbl['pages'][0],
+								'sub'     => esc_html( $pxfe_lbl['pages'][1] ),
+								'content' => $pxfe_pages,
+							),
+							'pxfe-when-pages'
+						),
+					),
+				),
+				array(
+					'title' => __( 'Your own images', 'perxel-falling-effects' ),
+					'note'  => esc_html__( 'After adding them, pick "Custom images" under Effect in the admin bar.', 'perxel-falling-effects' ),
+					'rows'  => array(
 						array(
 							'label'   => $pxfe_lbl['images'][0],
-							'sub'     => esc_html( $pxfe_lbl['images'][1] ),
+							'sub'     => esc_html__( 'Up to 8 PNG, WebP, SVG or JPEG files from the Media Library.', 'perxel-falling-effects' ),
 							'content' => \Perxel_UI::media(
 								array(
 									'name'     => 'pxfe[images]',
@@ -148,57 +218,18 @@ $pxfe_imgs = wp_list_pluck( $settings['images'], 'id' );
 					),
 				),
 				array(
-					'title' => __( 'Look', 'perxel-falling-effects' ),
-					'note'  => esc_html__( 'Easier live: open the tuner and watch every change on your own page.', 'perxel-falling-effects' ),
+					'title' => __( 'Visitors', 'perxel-falling-effects' ),
 					'rows'  => array(
-						array(
-							'label'   => $pxfe_lbl['colors'][0],
-							'sub'     => esc_html( $pxfe_lbl['colors'][1] ),
-							'content' => $pxfe_colors,
-						),
-						$pxfe_row( 'edge_color' ),
-						$pxfe_row( 'edge' ),
-						$pxfe_row( 'crystals' ),
-						$pxfe_row( 'size_min' ),
-						$pxfe_row( 'size_max' ),
-						$pxfe_row( 'opacity_min' ),
-						$pxfe_row( 'opacity_max' ),
-						$pxfe_row( 'depth' ),
-						$pxfe_row( 'soft_near' ),
-					),
-				),
-				array(
-					'title' => __( 'Motion', 'perxel-falling-effects' ),
-					'rows'  => array_map( $pxfe_row, array( 'density', 'max_count', 'speed', 'wind', 'gusts', 'sway', 'sway_freq', 'tumble', 'tumble_speed', 'spin' ) ),
-				),
-				array(
-					'title' => __( 'When', 'perxel-falling-effects' ),
-					/* translators: %s: timezone name. */
-					'note'  => esc_html( sprintf( __( 'Times are in the site\'s timezone (%s).', 'perxel-falling-effects' ), wp_timezone_string() ) ),
-					'rows'  => array_map( $pxfe_row, array( 'start', 'end', 'yearly', 'tet', 'tet_before', 'tet_after' ) ),
-				),
-				array(
-					'title' => __( 'Where', 'perxel-falling-effects' ),
-					'rows'  => array(
-						$pxfe_row( 'where' ),
-						array(
-							'label'   => $pxfe_lbl['pages'][0],
-							'sub'     => esc_html( $pxfe_lbl['pages'][1] ),
-							'content' => $pxfe_pages,
-						),
-						$pxfe_row( 'audience' ),
-						$pxfe_row( 'audience_users' ),
-						$pxfe_row( 'hide_phones' ),
 						$pxfe_row( 'phone_density' ),
+						$pxfe_row( 'reduced_motion' ),
+						$pxfe_row( 'toggle' ),
+						$pxfe_row( 'toggle_corner' ),
+						array(
+							'summary' => __( 'Technical', 'perxel-falling-effects' ),
+							'sub'     => esc_html__( 'Layer, sharpness on dense screens, lowering the count on slow devices.', 'perxel-falling-effects' ),
+							'details' => $pxfe_tech,
+						),
 					),
-				),
-				array(
-					'title' => __( 'Scene and performance', 'perxel-falling-effects' ),
-					'rows'  => array_map( $pxfe_row, array( 'z_index', 'interaction', 'radius', 'dpr_cap', 'reduced_motion', 'auto_lower' ) ),
-				),
-				array(
-					'title' => __( 'Visitor button', 'perxel-falling-effects' ),
-					'rows'  => array_map( $pxfe_row, array( 'toggle', 'toggle_corner' ) ),
 				),
 			)
 		)
@@ -248,7 +279,7 @@ Admin::kit(
 				'rows'   => array(
 					array(
 						'label'   => __( 'Reset settings', 'perxel-falling-effects' ),
-						'sub'     => esc_html__( 'Restore every setting on this screen to its default.', 'perxel-falling-effects' ),
+						'sub'     => esc_html__( 'Every setting back to its default: this page, the admin bar menu and the fine-tuning panel.', 'perxel-falling-effects' ),
 						'content' => '<a class="button" href="' . esc_url( $pxfe_reset_url ) . '">' . esc_html__( 'Reset', 'perxel-falling-effects' ) . '</a>',
 					),
 				),

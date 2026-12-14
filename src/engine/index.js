@@ -1,21 +1,27 @@
 // Loader + engine. Reads window.pxfeConfig (printed inline by the plugin):
 // { s: settings, from, to (UTC ms or null), img: [{ u, w }], tune: bool, i18n }.
-import { build as buildAtlas } from './atlas.js';
+import { build as buildAtlas, buildIdle } from './atlas.js';
 import { build as buildParticles, count } from './particles.js';
 import { create as createGL } from './gl.js';
 import { create as create2D, MAX_2D } from './canvas2d.js';
 import { hex } from './rng.js';
+import { createPile } from './pile.js';
+import { createInteract } from './interact.js';
 
+// Cursor modes, as numbers for the shader.
+const MODES = { push: 1, melt: 2, vanish: 3, swirl: 4 };
 const ATLAS_KEYS = ['preset', 'seed', 'crystals', 'images'];
 const INSTANCE_KEYS = ['colors', 'density', 'max_count', 'phone_density'];
 
-function engine(cfg, images) {
+function engine(cfg, images, first) {
 	let s = { ...cfg.s };
 	const canvas = document.createElement('canvas');
 	canvas.setAttribute('aria-hidden', 'true');
 	canvas.className = 'pxfe-canvas';
 	canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:' + s.z_index;
 	document.body.appendChild(canvas);
+	const pile = createPile();
+	document.body.appendChild(pile.el);
 
 	const r = createGL(canvas) || create2D(canvas);
 	if (!r) {
@@ -33,12 +39,16 @@ function engine(cfg, images) {
 	const acc = { fall: 0, wind: 0, sway: 0, tumble: 0, spin: 0, t: 0 };
 	const fps = { frames: 0, time: 0, cuts: 0 };
 	const ptr = [-1e4, -1e4];
+	const pv = [0, 0]; // pointer velocity, px/s
+	let lastMove = 0;
+	let data = null;
+	const touch = createInteract();
 	const reduced = cfg.reduced;
 
 	const eff = () => (reduced ? { ...s, density: s.density * 0.3, speed: s.speed * 0.5 } : s);
 
-	const atlas = () => {
-		const a = buildAtlas(s, images);
+	const atlas = (pre) => {
+		const a = pre || buildAtlas(s, images);
 		sprites = a.sprites;
 		r.atlas(a.data);
 	};
@@ -47,7 +57,9 @@ function engine(cfg, images) {
 		if (r.kind === '2d') n = Math.min(n, MAX_2D);
 		drawN = n;
 		fps.frames = fps.time = fps.cuts = 0;
-		r.instances(buildParticles(s, sprites, n));
+		data = buildParticles(s, sprites, n);
+		r.instances(data);
+		if (r.dynamic) r.dynamic(touch.reset(n), true);
 	};
 	const size = () => {
 		w = window.innerWidth;
@@ -70,10 +82,13 @@ function engine(cfg, images) {
 		acc.sway += e.sway_freq * dt;
 		acc.tumble += e.tumble_speed * dt;
 		acc.spin += e.spin * dt;
-		r.frame(
-			{
+		pile.frame(dt, e, t);
+		// The pointer's speed fades when it stops moving.
+		const fade = Math.exp(-12 * dt);
+		pv[0] *= fade;
+		pv[1] *= fade;
+		const uv = {
 				uRes: [w, h],
-				uPtr: [ptr[0], ptr[1], e.interaction === 'push' ? e.radius : 0],
 				uFall: acc.fall,
 				uWind: acc.wind,
 				uSwayT: acc.sway,
@@ -89,9 +104,14 @@ function engine(cfg, images) {
 				uTumble: e.tumble,
 				uEdgeC: hex(e.edge_color),
 				uEdge: e.edge,
-			},
-			drawN
-		);
+				uVel: [e.wind + gust, e.speed],
+				uStreak: e.streak || 0,
+			};
+		if (r.dynamic && data) {
+			const dd = touch.step(dt, data, MODES[e.interaction] || 0, e.radius, uv, ptr, pv);
+			if (dd) r.dynamic(dd);
+		}
+		r.frame(uv, drawN);
 		// Polite: if the first ~90 frames run under 45 fps, halve the count (twice at most).
 		if (s.auto_lower && fps.cuts < 2 && dt) {
 			fps.frames++;
@@ -113,6 +133,7 @@ function engine(cfg, images) {
 		get kind() {
 			return r.kind;
 		},
+		touched: () => touch.stats(),
 		get count() {
 			return drawN;
 		},
@@ -120,12 +141,14 @@ function engine(cfg, images) {
 			return s;
 		},
 		start() {
+			pile.hide(false);
 			if (!raf) {
 				last = 0;
 				raf = requestAnimationFrame(tick);
 			}
 		},
 		stop() {
+			pile.hide(true);
 			cancelAnimationFrame(raf);
 			raf = 0;
 		},
@@ -147,11 +170,12 @@ function engine(cfg, images) {
 		destroy() {
 			api.stop();
 			canvas.remove();
+			pile.destroy();
 		},
 	};
 
 	size();
-	atlas();
+	atlas(first);
 	instances();
 
 	let rt;
@@ -166,6 +190,13 @@ function engine(cfg, images) {
 	window.addEventListener(
 		'pointermove',
 		(ev) => {
+			const t = performance.now();
+			const gap = (t - lastMove) / 1000;
+			if (lastMove && gap > 0 && gap < 0.1) {
+				pv[0] = pv[0] * 0.5 + ((ev.clientX - ptr[0]) / gap) * 0.5;
+				pv[1] = pv[1] * 0.5 + ((ev.clientY - ptr[1]) / gap) * 0.5;
+			}
+			lastMove = t;
 			ptr[0] = ev.clientX;
 			ptr[1] = ev.clientY;
 		},
@@ -240,8 +271,13 @@ function boot() {
 	window.PXFE = { cfg, blocked, engine: null };
 	if (blocked && !cfg.tune) return;
 
-	loadImages(s.preset === 'custom' ? cfg.img : []).then((images) => {
-		const e = engine(cfg, images);
+	// After the page has loaded, in idle time: images, then the shapes in small slices.
+	const afterLoad = new Promise((done) => (document.readyState === 'complete' ? done() : window.addEventListener('load', () => done(), { once: true })));
+	afterLoad
+		.then(() => loadImages(s.preset === 'custom' ? cfg.img : []))
+		.then((images) => buildIdle(s, images).then((first) => [images, first]))
+		.then(([images, first]) => {
+		const e = engine(cfg, images, first);
 		if (!e) return;
 		window.PXFE.engine = e;
 		window.PXFE.loadImages = loadImages;

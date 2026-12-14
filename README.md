@@ -7,7 +7,7 @@ Lightweight WebGL snow, petals and any falling object, with a live on-page tuner
 ## What it does
 
 - **Your snowfall is yours.** Flakes are generated from a seed: six-sided crystals, a mix of sizes, how they drift. **Generate** rerolls the look within tasteful ranges.
-- **Tweak it live.** Open any page with `?pxfe-tune` as an administrator to adjust the effect over your real design, then **Save**. Visitors never load the panel.
+- **Tweak it live.** As an administrator, pick **Falling Effects → Open live tuner** in the admin bar (or add `?pxfe-tune` to any page) to adjust the effect over your real design, then **Save**. Visitors never load the panel.
 - **Light.** About 7 KB gzipped, one WebGL draw call, no jQuery or three.js, no image files for the presets.
 - **Any falling object, free.** Snow, hoa mai, hoa đào, leaves, confetti, hearts, or up to 8 of your own images. No Pro version.
 - **Petals that tumble** in 3D as they fall.

@@ -4,7 +4,7 @@ Tags: snow, christmas, falling, tet, webgl
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Falling snow for Christmas, hoa mai and hoa đào petals for Lunar New Year, lea
 
 **1. Your snowfall is yours.** The flakes are generated from a seed: six-sided crystal shapes, a mix of sizes, how they drift, how they look with depth. **Generate** picks a new seed and a new look within tasteful ranges, and the seed is saved. Two sites using this plugin never look the same unless they choose to.
 
-**2. Tweak it live on your own page.** Open any page with `?pxfe-tune` while logged in as an administrator and a small panel appears over your real design. Every change shows at once, and **Save** stores it. Visitors never load the panel.
+**2. Tweak it live on your own page.** Logged in as an administrator, pick **Falling Effects → Open live tuner** in the admin bar on any page (or add `?pxfe-tune` to its address) and a small panel appears over your real design. Every change shows at once, and **Save** stores it. Visitors never load the panel.
 
 **3. Light.** About 7 KB gzipped on the front end: one WebGL draw call, the motion worked out on the graphics card from time and a seed, no jQuery, no three.js, no CSS file, and no image files for the presets (they are drawn in the browser).
 
@@ -97,6 +97,16 @@ Deleting the plugin removes its one settings option. Nothing else is stored.
 5. Generate: the same page with two different seeds.
 
 == Changelog ==
+
+= 1.1.0 =
+* The admin bar's ❄ menu is the main control: effect (13 presets in groups), cursor, who sees it (everyone, logged-in users, admins or chosen users), when it turns off (a date picker), Settle, Pause and Hide on phones, the fine-tuning panel and the settings. Each change saves at once and clears the page cache.
+* Seven snow presets: still, light, fresh, powder, wet, blizzard and crystals, each with its own flake shapes (soft dots, clumps, grains, six-sided crystals) and wind. Hoa mai and hoa đào fall as single petals.
+* Settle at the bottom (snow only): flakes pile up along the bottom of the screen in drifts and slowly melt. Pile height and melt speed can be set.
+* Streak: fast flakes stretch along their path, for wet snow and blizzards.
+* Cursor modes that follow physics: Push away (flakes are shoved and fall on), Melt (they shrink into a drop that falls), Vanish (they pop) and Swirl (a wake behind the mouse).
+* The fine-tuning panel is simpler: the main controls first, the rest under Advanced, with hints and an unsaved marker. It stays open from page to page and keeps unsaved changes; it can be hidden without closing.
+* The settings page keeps only what isn't in the admin bar or the panel (start date, repeat, pages, your own images, phone density, reduced motion, visitor button, technical) and summarises the rest, so every setting lives in one place. Saving it leaves the other settings as they are. Repeat is one choice: once, every year or every Tết.
+* Faster start: the flake images are drawn in idle time after the page has loaded, so the effect no longer blocks the page.
 
 = 1.0.0 =
 * First release: snow, hoa mai, hoa đào, leaves, confetti, hearts and custom images; seeded looks with Generate; the live tuner; date window with yearly repeat and Tết dates; page targeting; "Who sees it" preview mode; reduced motion, auto-lower and a visitor button.

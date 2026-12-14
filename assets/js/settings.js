@@ -6,6 +6,33 @@
 ( function () {
 	'use strict';
 
+	// Rows that only matter for one choice: Tết days, the page list.
+	var rowOf = function ( marker ) {
+		return marker.closest( '.pxui-row' );
+	};
+	var showWhen = function ( selectName, cls, test ) {
+		var select = document.querySelector( 'select[name="' + selectName + '"]' );
+		if ( ! select ) {
+			return;
+		}
+		var apply = function () {
+			document.querySelectorAll( '.' + cls ).forEach( function ( m ) {
+				var row = rowOf( m );
+				if ( row ) {
+					row.hidden = ! test( select.value );
+				}
+			} );
+		};
+		select.addEventListener( 'change', apply );
+		apply();
+	};
+	showWhen( 'pxfe[repeat]', 'pxfe-when-tet', function ( v ) {
+		return v === 'tet';
+	} );
+	showWhen( 'pxfe[where]', 'pxfe-when-pages', function ( v ) {
+		return v !== 'all';
+	} );
+
 	document.querySelectorAll( '.pxfe-pages' ).forEach( function ( wrap ) {
 		var input = wrap.querySelector( '.pxfe-pages__filter' );
 		var select = wrap.querySelector( 'select' );

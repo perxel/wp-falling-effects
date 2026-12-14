@@ -200,7 +200,35 @@ try {
 	if (want('e')) {
 		await set(admin, {});
 		await json(admin, 'pxfe_test_login=administrator');
-		const v = await visit(admin, `${H}/?pxfe-tune`, 2500);
+		// The admin bar's "Falling Effects > Open live tuner" link opens the panel.
+		const home = await visit(admin, `${H}/`, 1500);
+		const link = await home.p.locator('#wp-admin-bar-pxfe-tune a').getAttribute('href').catch(() => null);
+		log(!!link && /pxfe-tune/.test(link), '(e) admin bar link to the live tuner', String(link));
+		// The admin bar menu: a preset and a tick save and come back.
+		const presetHref = await home.p.locator('#wp-admin-bar-pxfe-p-snow-still a').getAttribute('href');
+		await home.p.goto(new URL(presetHref, H).href, { timeout: 20000 });
+		const settleHref = await home.p.locator('#wp-admin-bar-pxfe-t-settle a').getAttribute('href');
+		await home.p.goto(new URL(settleHref, H).href, { timeout: 20000 });
+		const afterBar = await json(admin, 'pxfe_test_get=1');
+		const title = await home.p.locator('#wp-admin-bar-pxfe > .ab-item').textContent();
+		log(afterBar.preset === 'snow-still' && afterBar.settle === true && afterBar.wind === 0 && new URL(home.p.url()).pathname === '/', '(e) admin bar preset + Settle tick save and come back', `${afterBar.preset} settle=${afterBar.settle} wind=${afterBar.wind} title="${title.trim()}" at ${home.p.url()}`);
+		// Who sees it + Turns off, from the admin bar.
+		const go = async (sel) => home.p.goto(new URL(await home.p.locator(sel).getAttribute('href'), H).href, { timeout: 20000 });
+		await go('#wp-admin-bar-pxfe-w-admins a');
+		const w1 = await json(admin, 'pxfe_test_get=1');
+		const userHref = await home.p.locator('#wp-admin-bar-pxfe-w-users .ab-submenu a', { hasText: 'smoke_administrator' }).first().getAttribute('href');
+		await home.p.goto(new URL(userHref, H).href, { timeout: 20000 });
+		const w2 = await json(admin, 'pxfe_test_get=1');
+		const endUrl = await home.p.locator('#wp-admin-bar-pxfe-end-pick input').getAttribute('data-url');
+		await home.p.goto(new URL(endUrl + '2030-01-31', H).href, { timeout: 20000 });
+		const w3 = await json(admin, 'pxfe_test_get=1');
+		const endTitle = (await home.p.locator('#wp-admin-bar-pxfe-end > .ab-item').textContent()).trim();
+		await go('#wp-admin-bar-pxfe-end-none a');
+		const w4 = await json(admin, 'pxfe_test_get=1');
+		await go('#wp-admin-bar-pxfe-w-everyone a');
+		log(w1.audience === 'admins' && w2.audience === 'users' && w2.audience_users.join() === 'smoke_administrator' && w3.end === '2030-01-31 23:59' && endTitle === 'Turns off: 2030 Jan 31' && w4.end === '', '(e) admin bar: who sees it, a chosen user, the end date', `${w1.audience} / ${w2.audience}:${w2.audience_users} / ${w3.end} "${endTitle}" / "${w4.end}"`);
+		await home.p.close();
+		const v = await visit(admin, link ? new URL(link, H).href : `${H}/?pxfe-tune`, 2500);
 		const panel = await v.p.locator('.lil-gui').count();
 		log(panel > 0, '(e) tuner panel for an admin with ?pxfe-tune');
 		const save = await v.p.evaluate(async () => {
@@ -217,6 +245,12 @@ try {
 		const [resp] = await Promise.all([v.p.waitForResponse((r) => r.url().includes('pxfe/v1/settings') && r.request().method() === 'POST', { timeout: 8000 }), v.p.evaluate(() => window.pxfeTuner.save())]);
 		const after2 = await json(admin, 'pxfe_test_get=1');
 		log(resp.status() === 200 && after2.seed !== 4242, '(e) Generate + Save button round trip', `seed ${after2.seed}`);
+		// "Hide fine-tuning panel" in the admin bar: the panel is gone on the next page too.
+		const hideHref = await v.p.locator('#wp-admin-bar-pxfe-tune a').getAttribute('href');
+		await v.p.goto(new URL(hideHref, H).href, { timeout: 20000 });
+		await v.p.goto(`${H}/`, { timeout: 20000 });
+		await v.p.waitForTimeout(1500);
+		log((await v.p.locator('.lil-gui').count()) === 0 && /pxfe-tune=0/.test(hideHref), '(e) admin bar hides the panel for good', hideHref);
 		await v.p.close();
 		const sub = await ctx();
 		await json(sub, 'pxfe_test_login=subscriber');
@@ -227,7 +261,7 @@ try {
 			async (n) => (await fetch('/?rest_route=/pxfe/v1/settings', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'X-WP-Nonce': n }, body: '{"settings":{}}' })).status,
 			nonce
 		);
-		log(subPanel === 0 && !/pxfe-tuner/.test(s.html), '(e) no tuner for a subscriber');
+		log(subPanel === 0 && !/pxfe-tuner/.test(s.html) && !/wp-admin-bar-pxfe/.test(s.html), '(e) no tuner and no admin bar link for a subscriber');
 		log(subStatus === 401 || subStatus === 403, '(e) a subscriber gets 401/403 from the REST route', `status ${subStatus}`);
 		await s.p.close();
 		await sub.close();
@@ -237,21 +271,27 @@ try {
 	}
 
 	if (want('i')) {
-		await set(admin, { density: 90 });
+		// The settings page owns only its own fields: saving it must leave the
+		// admin bar's and the panel's settings alone.
+		await set(admin, { density: 90, audience: 'admins', interaction: 'melt', settle: true, enabled: true, phone_density: 1, yearly: false, tet: false });
 		await json(admin, 'pxfe_test_login=administrator');
 		const p = await admin.newPage();
 		await p.goto(`${H}/wp-admin/options-general.php?page=pxfe`, { timeout: 30000 });
-		await p.fill('input[name="pxfe[density]"]', '123');
-		await p.selectOption('select[name="pxfe[audience]"]', 'logged-in');
+		const hidden = await p.locator('input[name="pxfe[density]"], select[name="pxfe[audience]"], select[name="pxfe[preset]"], select[name="pxfe[interaction]"]').count();
+		const tetRow = await p.locator('input[name="pxfe[tet_before]"]').isVisible();
+		await p.fill('input[name="pxfe[phone_density]"]', '0.5');
+		await p.selectOption('select[name="pxfe[repeat]"]', 'tet');
+		const tetShown = await p.locator('input[name="pxfe[tet_before]"]').isVisible();
 		await Promise.all([p.waitForNavigation({ timeout: 15000 }), p.click('#pxfe-save')]);
 		const after = await json(admin, 'pxfe_test_get=1');
 		const notice = await p.locator('text=Settings saved.').count();
-		log(after.density === 123 && after.audience === 'logged-in' && after.enabled === true && notice > 0, '(i) admin screen saves the option', `density ${after.density}, audience ${after.audience}`);
+		log(hidden === 0, '(i) no admin-bar or panel setting on the page', `${hidden} found`);
+		log(!tetRow && tetShown, '(i) Tết days show only with "Every Tết"');
+		log(after.phone_density === 0.5 && after.tet === true && after.yearly === false && notice > 0, '(i) admin screen saves its own fields', `phone ${after.phone_density}, tet ${after.tet}`);
+		log(after.density === 90 && after.audience === 'admins' && after.interaction === 'melt' && after.settle === true && after.enabled === true, '(i) saving leaves the other settings alone', `density ${after.density}, audience ${after.audience}, cursor ${after.interaction}, settle ${after.settle}`);
 		await p.screenshot({ path: root + 'tests/out/admin.png', fullPage: true });
-		const [gen] = await Promise.all([p.waitForNavigation({ timeout: 15000 }), p.click('text=Generate new look')]);
-		const g = await json(admin, 'pxfe_test_get=1');
-		log(g.seed !== after.seed, '(i) Generate new look changes the seed');
 		await p.close();
+		await set(admin, {});
 	}
 
 	if (want('g')) {

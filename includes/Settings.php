@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Settings {
 
-	const PRESETS   = array( 'snow', 'hoa-mai', 'hoa-dao', 'mai-dao', 'leaves', 'confetti', 'hearts', 'custom' );
+	const PRESETS   = array( 'snow-still', 'snow-light', 'snow-fresh', 'snow-powder', 'snow-wet', 'snow-blizzard', 'snow', 'hoa-mai', 'hoa-dao', 'mai-dao', 'leaves', 'confetti', 'hearts', 'custom' );
 	const MAX_IMAGE = 8;
 	const MAX_COLOR = 4;
 
@@ -191,6 +191,33 @@ class Settings {
 				'default' => 0.4,
 				'group'   => 'motion',
 			),
+			'streak'         => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0,
+				'group'   => 'motion',
+			),
+			// Settling: snow piles up along the bottom of the screen and slowly melts.
+			'settle'         => array(
+				'type'    => 'bool',
+				'default' => false,
+				'group'   => 'motion',
+			),
+			'settle_height'  => array(
+				'type'    => 'int',
+				'min'     => 8,
+				'max'     => 160,
+				'default' => 48,
+				'group'   => 'motion',
+			),
+			'melt'           => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.3,
+				'group'   => 'motion',
+			),
 			// Scene.
 			'z_index'        => array(
 				'type'    => 'int',
@@ -201,7 +228,7 @@ class Settings {
 			),
 			'interaction'    => array(
 				'type'    => 'enum',
-				'options' => array( 'off', 'push' ),
+				'options' => array( 'off', 'push', 'melt', 'vanish', 'swirl' ),
 				'default' => 'off',
 				'group'   => 'scene',
 			),
@@ -328,6 +355,212 @@ class Settings {
 	}
 
 	/**
+	 * The snow presets beside "snow" (crystals): each sets what falls (the
+	 * crystal share; the rest of the shapes come from the preset in the engine)
+	 * and how it moves. Settling is a separate switch, kept across presets.
+	 *
+	 * @return array<string, array{base: array, ranges: array}>
+	 */
+	public static function snow_presets() {
+		$white = array(
+			'colors'       => array(
+				array(
+					'c' => '#ffffff',
+					'w' => 1,
+				),
+			),
+			'tumble'       => 0,
+			'tumble_speed' => 1.5,
+		);
+		$def   = array(
+			// Straight down, no wind: soft round flakes, a few crystals.
+			'snow-still'    => array(
+				array(
+					'crystals'    => 0.25,
+					'size_min'    => 4,
+					'size_max'    => 16,
+					'opacity_min' => 0.55,
+					'opacity_max' => 0.95,
+					'speed'       => 45,
+					'wind'        => 0,
+					'gusts'       => 0,
+					'sway'        => 8,
+					'sway_freq'   => 0.3,
+					'spin'        => 0.3,
+					'density'     => 70,
+					'depth'       => 0.7,
+					'soft_near'   => 0.35,
+					'streak'      => 0,
+				),
+				array(
+					'crystals'  => array( 0.1, 0.4 ),
+					'size_min'  => array( 3, 6 ),
+					'size_max'  => array( 12, 20 ),
+					'speed'     => array( 35, 55 ),
+					'sway'      => array( 4, 12 ),
+					'sway_freq' => array( 0.2, 0.4 ),
+					'depth'     => array( 0.5, 0.85 ),
+					'soft_near' => array( 0.2, 0.5 ),
+				),
+			),
+			// Few small flakes on a light breeze.
+			'snow-light'    => array(
+				array(
+					'crystals'    => 0.3,
+					'size_min'    => 4,
+					'size_max'    => 14,
+					'opacity_min' => 0.5,
+					'opacity_max' => 0.9,
+					'speed'       => 40,
+					'wind'        => 12,
+					'gusts'       => 0.25,
+					'sway'        => 14,
+					'sway_freq'   => 0.35,
+					'spin'        => 0.3,
+					'density'     => 35,
+					'depth'       => 0.7,
+					'soft_near'   => 0.3,
+					'streak'      => 0,
+				),
+				array(
+					'crystals' => array( 0.15, 0.45 ),
+					'size_max' => array( 10, 18 ),
+					'speed'    => array( 30, 50 ),
+					'wind'     => array( -18, 18 ),
+					'gusts'    => array( 0.15, 0.35 ),
+					'sway'     => array( 8, 20 ),
+					'depth'    => array( 0.5, 0.85 ),
+				),
+			),
+			// Big soft clumps of flakes, slow and rocking.
+			'snow-fresh'    => array(
+				array(
+					'crystals'    => 0.08,
+					'size_min'    => 10,
+					'size_max'    => 34,
+					'opacity_min' => 0.7,
+					'opacity_max' => 1,
+					'speed'       => 32,
+					'wind'        => 6,
+					'gusts'       => 0.3,
+					'sway'        => 26,
+					'sway_freq'   => 0.22,
+					'spin'        => 0.25,
+					'density'     => 45,
+					'depth'       => 0.8,
+					'soft_near'   => 0.5,
+					'streak'      => 0,
+				),
+				array(
+					'crystals'  => array( 0, 0.2 ),
+					'size_min'  => array( 8, 14 ),
+					'size_max'  => array( 26, 42 ),
+					'speed'     => array( 24, 40 ),
+					'wind'      => array( -12, 12 ),
+					'sway'      => array( 18, 34 ),
+					'sway_freq' => array( 0.15, 0.3 ),
+					'soft_near' => array( 0.35, 0.65 ),
+				),
+			),
+			// Many tiny fine dots.
+			'snow-powder'   => array(
+				array(
+					'crystals'    => 0,
+					'size_min'    => 2.5,
+					'size_max'    => 7,
+					'opacity_min' => 0.65,
+					'opacity_max' => 1,
+					'speed'       => 70,
+					'wind'        => 18,
+					'gusts'       => 0.35,
+					'sway'        => 10,
+					'sway_freq'   => 0.5,
+					'spin'        => 0,
+					'density'     => 220,
+					'depth'       => 0.6,
+					'soft_near'   => 0.1,
+					'streak'      => 0,
+				),
+				array(
+					'size_max' => array( 5, 9 ),
+					'speed'    => array( 55, 90 ),
+					'wind'     => array( -25, 25 ),
+					'gusts'    => array( 0.2, 0.5 ),
+					'sway'     => array( 6, 14 ),
+					'density'  => array( 160, 260 ),
+				),
+			),
+			// Late, wet snow: small heavy grains, faster, almost straight.
+			'snow-wet'      => array(
+				array(
+					'crystals'    => 0,
+					'size_min'    => 4,
+					'size_max'    => 11,
+					'opacity_min' => 0.6,
+					'opacity_max' => 0.92,
+					'speed'       => 150,
+					'wind'        => 8,
+					'gusts'       => 0.15,
+					'sway'        => 4,
+					'sway_freq'   => 0.3,
+					'spin'        => 0,
+					'density'     => 90,
+					'depth'       => 0.7,
+					'soft_near'   => 0.2,
+					'streak'      => 0.35,
+				),
+				array(
+					'size_max' => array( 8, 13 ),
+					'speed'    => array( 120, 190 ),
+					'wind'     => array( -15, 15 ),
+					'streak'   => array( 0.2, 0.5 ),
+					'depth'    => array( 0.5, 0.85 ),
+				),
+			),
+			// Strong slanted wind, gusts, slightly streaked flakes.
+			'snow-blizzard' => array(
+				array(
+					'crystals'    => 0.15,
+					'size_min'    => 3,
+					'size_max'    => 14,
+					'opacity_min' => 0.5,
+					'opacity_max' => 0.95,
+					'speed'       => 120,
+					'wind'        => 160,
+					'gusts'       => 0.6,
+					'sway'        => 12,
+					'sway_freq'   => 0.6,
+					'spin'        => 1.2,
+					'density'     => 160,
+					'depth'       => 0.8,
+					'soft_near'   => 0.3,
+					'streak'      => 0.6,
+				),
+				array(
+					'crystals' => array( 0.05, 0.25 ),
+					'size_max' => array( 10, 18 ),
+					'speed'    => array( 90, 150 ),
+					'wind'     => array( 110, 200 ),
+					'gusts'    => array( 0.4, 0.8 ),
+					'streak'   => array( 0.4, 0.8 ),
+				),
+			),
+		);
+		$out = array();
+		foreach ( $def as $key => $pair ) {
+			$ranges = array();
+			foreach ( $pair[1] as $k => $r ) {
+				$ranges[ $k ] = $r;
+			}
+			$out[ $key ] = array(
+				'base'   => array_merge( $white, $pair[0] ),
+				'ranges' => $ranges,
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Per-preset base look (applied when the preset changes) and the ranges
 	 * Generate picks from: [ min, max ] per numeric field, plus colour palettes.
 	 *
@@ -338,251 +571,269 @@ class Settings {
 			'tumble'       => 0.85,
 			'tumble_speed' => 1.6,
 			'spin'         => 0.8,
+			'streak'       => 0,
+			'wind'         => 10,
+			'gusts'        => 0.3,
+			'crystals'     => 0,
+			'opacity_min'  => 0.6,
+			'opacity_max'  => 1,
+			'depth'        => 0.7,
 		);
-		return array(
-			'snow'     => array(
-				'base'   => array(
-					'colors'    => array(
-						array(
-							'c' => '#ffffff',
-							'w' => 1,
+		return array_merge(
+			self::snow_presets(),
+			array(
+				'snow'     => array(
+					'base'   => array(
+						'colors'      => array(
+							array(
+								'c' => '#ffffff',
+								'w' => 1,
+							),
 						),
+						'tumble'      => 0,
+						'streak'      => 0,
+						'crystals'    => 0.6,
+						'density'     => 90,
+						'wind'        => 12,
+						'gusts'       => 0.3,
+						'opacity_min' => 0.45,
+						'opacity_max' => 0.95,
+						'depth'       => 0.7,
+						'size_min'    => 6,
+						'size_max'    => 22,
+						'speed'       => 60,
+						'sway'        => 18,
+						'spin'        => 0.4,
+						'soft_near'   => 0.4,
 					),
-					'tumble'    => 0,
-					'size_min'  => 6,
-					'size_max'  => 22,
-					'speed'     => 60,
-					'sway'      => 18,
-					'spin'      => 0.4,
-					'soft_near' => 0.4,
+					'ranges' => array(
+						'crystals'  => array( 0.35, 0.9 ),
+						'size_min'  => array( 4, 8 ),
+						'size_max'  => array( 16, 30 ),
+						'speed'     => array( 40, 85 ),
+						'wind'      => array( -25, 25 ),
+						'gusts'     => array( 0.1, 0.5 ),
+						'sway'      => array( 10, 30 ),
+						'sway_freq' => array( 0.25, 0.7 ),
+						'spin'      => array( 0.1, 0.8 ),
+						'depth'     => array( 0.5, 0.9 ),
+						'soft_near' => array( 0.2, 0.6 ),
+					),
 				),
-				'ranges' => array(
-					'crystals'  => array( 0.35, 0.9 ),
-					'size_min'  => array( 4, 8 ),
-					'size_max'  => array( 16, 30 ),
-					'speed'     => array( 40, 85 ),
-					'wind'      => array( -25, 25 ),
-					'gusts'     => array( 0.1, 0.5 ),
-					'sway'      => array( 10, 30 ),
-					'sway_freq' => array( 0.25, 0.7 ),
-					'spin'      => array( 0.1, 0.8 ),
-					'depth'     => array( 0.5, 0.9 ),
-					'soft_near' => array( 0.2, 0.6 ),
-				),
-			),
-			'hoa-mai'  => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'colors'   => array(
-							array(
-								'c' => '#ffd23f',
-								'w' => 3,
+				'hoa-mai'  => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'colors'   => array(
+								array(
+									'c' => '#ffd23f',
+									'w' => 3,
+								),
+								array(
+									'c' => '#ffb703',
+									'w' => 2,
+								),
 							),
-							array(
-								'c' => '#ffb703',
-								'w' => 2,
-							),
-						),
-						'size_min' => 12,
-						'size_max' => 30,
-						'speed'    => 45,
-						'sway'     => 40,
-						'density'  => 30,
-					)
+							'size_min' => 16,
+							'size_max' => 40,
+							'speed'    => 45,
+							'sway'     => 40,
+							'density'  => 30,
+						)
+					),
+					'ranges' => array(
+						'size_min'     => array( 14, 20 ),
+						'size_max'     => array( 32, 48 ),
+						'speed'        => array( 30, 60 ),
+						'wind'         => array( -30, 30 ),
+						'sway'         => array( 25, 55 ),
+						'sway_freq'    => array( 0.2, 0.5 ),
+						'tumble'       => array( 0.6, 1 ),
+						'tumble_speed' => array( 0.8, 2.2 ),
+					),
 				),
-				'ranges' => array(
-					'size_min'     => array( 10, 16 ),
-					'size_max'     => array( 24, 38 ),
-					'speed'        => array( 30, 60 ),
-					'wind'         => array( -30, 30 ),
-					'sway'         => array( 25, 55 ),
-					'sway_freq'    => array( 0.2, 0.5 ),
-					'tumble'       => array( 0.6, 1 ),
-					'tumble_speed' => array( 0.8, 2.2 ),
-				),
-			),
-			'hoa-dao'  => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'colors'   => array(
-							array(
-								'c' => '#ffb7c5',
-								'w' => 3,
+				'hoa-dao'  => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'colors'   => array(
+								array(
+									'c' => '#ffb7c5',
+									'w' => 3,
+								),
+								array(
+									'c' => '#f78fa7',
+									'w' => 2,
+								),
 							),
-							array(
-								'c' => '#f78fa7',
-								'w' => 2,
-							),
-						),
-						'size_min' => 12,
-						'size_max' => 28,
-						'speed'    => 45,
-						'sway'     => 40,
-						'density'  => 30,
-					)
+							'size_min' => 16,
+							'size_max' => 40,
+							'speed'    => 45,
+							'sway'     => 40,
+							'density'  => 30,
+						)
+					),
+					'ranges' => array(
+						'size_min'     => array( 14, 20 ),
+						'size_max'     => array( 32, 48 ),
+						'speed'        => array( 30, 60 ),
+						'wind'         => array( -30, 30 ),
+						'sway'         => array( 25, 55 ),
+						'tumble'       => array( 0.6, 1 ),
+						'tumble_speed' => array( 0.8, 2.2 ),
+					),
 				),
-				'ranges' => array(
-					'size_min'     => array( 10, 16 ),
-					'size_max'     => array( 22, 36 ),
-					'speed'        => array( 30, 60 ),
-					'wind'         => array( -30, 30 ),
-					'sway'         => array( 25, 55 ),
-					'tumble'       => array( 0.6, 1 ),
-					'tumble_speed' => array( 0.8, 2.2 ),
-				),
-			),
-			'mai-dao'  => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'colors'   => array(
-							array(
-								'c' => '#ffd23f',
-								'w' => 1,
+				'mai-dao'  => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'colors'   => array(
+								array(
+									'c' => '#ffd23f',
+									'w' => 1,
+								),
+								array(
+									'c' => '#ffb7c5',
+									'w' => 1,
+								),
 							),
-							array(
-								'c' => '#ffb7c5',
-								'w' => 1,
-							),
-						),
-						'size_min' => 12,
-						'size_max' => 30,
-						'speed'    => 45,
-						'sway'     => 40,
-						'density'  => 30,
-					)
+							'size_min' => 16,
+							'size_max' => 40,
+							'speed'    => 45,
+							'sway'     => 40,
+							'density'  => 30,
+						)
+					),
+					'ranges' => array(
+						'size_min'     => array( 14, 20 ),
+						'size_max'     => array( 32, 48 ),
+						'speed'        => array( 30, 60 ),
+						'wind'         => array( -30, 30 ),
+						'sway'         => array( 25, 55 ),
+						'tumble'       => array( 0.6, 1 ),
+						'tumble_speed' => array( 0.8, 2.2 ),
+					),
 				),
-				'ranges' => array(
-					'size_min'     => array( 10, 16 ),
-					'size_max'     => array( 24, 36 ),
-					'speed'        => array( 30, 60 ),
-					'wind'         => array( -30, 30 ),
-					'sway'         => array( 25, 55 ),
-					'tumble'       => array( 0.6, 1 ),
-					'tumble_speed' => array( 0.8, 2.2 ),
-				),
-			),
-			'leaves'   => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'colors'   => array(
-							array(
-								'c' => '#d9822b',
-								'w' => 2,
+				'leaves'   => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'colors'   => array(
+								array(
+									'c' => '#d9822b',
+									'w' => 2,
+								),
+								array(
+									'c' => '#b5482a',
+									'w' => 1,
+								),
+								array(
+									'c' => '#e8b03a',
+									'w' => 1,
+								),
 							),
-							array(
-								'c' => '#b5482a',
-								'w' => 1,
-							),
-							array(
-								'c' => '#e8b03a',
-								'w' => 1,
-							),
-						),
-						'size_min' => 14,
-						'size_max' => 34,
-						'speed'    => 55,
-						'sway'     => 45,
-						'density'  => 20,
-					)
+							'size_min' => 14,
+							'size_max' => 34,
+							'speed'    => 55,
+							'sway'     => 45,
+							'density'  => 20,
+						)
+					),
+					'ranges' => array(
+						'size_min' => array( 12, 18 ),
+						'size_max' => array( 26, 42 ),
+						'speed'    => array( 40, 75 ),
+						'wind'     => array( -50, 50 ),
+						'sway'     => array( 30, 60 ),
+						'tumble'   => array( 0.7, 1 ),
+					),
 				),
-				'ranges' => array(
-					'size_min' => array( 12, 18 ),
-					'size_max' => array( 26, 42 ),
-					'speed'    => array( 40, 75 ),
-					'wind'     => array( -50, 50 ),
-					'sway'     => array( 30, 60 ),
-					'tumble'   => array( 0.7, 1 ),
-				),
-			),
-			'confetti' => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'colors'       => array(
-							array(
-								'c' => '#ef476f',
-								'w' => 1,
+				'confetti' => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'colors'       => array(
+								array(
+									'c' => '#ef476f',
+									'w' => 1,
+								),
+								array(
+									'c' => '#ffd166',
+									'w' => 1,
+								),
+								array(
+									'c' => '#06d6a0',
+									'w' => 1,
+								),
+								array(
+									'c' => '#118ab2',
+									'w' => 1,
+								),
 							),
-							array(
-								'c' => '#ffd166',
-								'w' => 1,
+							'size_min'     => 6,
+							'size_max'     => 14,
+							'speed'        => 90,
+							'sway'         => 20,
+							'tumble_speed' => 3,
+							'density'      => 50,
+						)
+					),
+					'ranges' => array(
+						'speed'        => array( 70, 130 ),
+						'wind'         => array( -20, 20 ),
+						'sway'         => array( 10, 30 ),
+						'tumble_speed' => array( 2, 4.5 ),
+					),
+				),
+				'hearts'   => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'colors'   => array(
+								array(
+									'c' => '#ff4d6d',
+									'w' => 2,
+								),
+								array(
+									'c' => '#ff8fa3',
+									'w' => 1,
+								),
 							),
-							array(
-								'c' => '#06d6a0',
-								'w' => 1,
-							),
-							array(
-								'c' => '#118ab2',
-								'w' => 1,
-							),
-						),
-						'size_min'     => 6,
-						'size_max'     => 14,
-						'speed'        => 90,
-						'sway'         => 20,
-						'tumble_speed' => 3,
-						'density'      => 50,
-					)
+							'size_min' => 10,
+							'size_max' => 24,
+							'speed'    => 50,
+							'sway'     => 30,
+							'tumble'   => 0.5,
+							'density'  => 25,
+						)
+					),
+					'ranges' => array(
+						'size_min' => array( 8, 14 ),
+						'size_max' => array( 18, 30 ),
+						'speed'    => array( 35, 65 ),
+						'sway'     => array( 20, 40 ),
+					),
 				),
-				'ranges' => array(
-					'speed'        => array( 70, 130 ),
-					'wind'         => array( -20, 20 ),
-					'sway'         => array( 10, 30 ),
-					'tumble_speed' => array( 2, 4.5 ),
+				'custom'   => array(
+					'base'   => array_merge(
+						$fall,
+						array(
+							'size_min' => 14,
+							'size_max' => 34,
+							'speed'    => 50,
+							'sway'     => 30,
+							'density'  => 25,
+						)
+					),
+					'ranges' => array(
+						'size_min' => array( 12, 18 ),
+						'size_max' => array( 26, 42 ),
+						'speed'    => array( 35, 70 ),
+						'wind'     => array( -30, 30 ),
+						'sway'     => array( 20, 50 ),
+					),
 				),
-			),
-			'hearts'   => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'colors'   => array(
-							array(
-								'c' => '#ff4d6d',
-								'w' => 2,
-							),
-							array(
-								'c' => '#ff8fa3',
-								'w' => 1,
-							),
-						),
-						'size_min' => 10,
-						'size_max' => 24,
-						'speed'    => 50,
-						'sway'     => 30,
-						'tumble'   => 0.5,
-						'density'  => 25,
-					)
-				),
-				'ranges' => array(
-					'size_min' => array( 8, 14 ),
-					'size_max' => array( 18, 30 ),
-					'speed'    => array( 35, 65 ),
-					'sway'     => array( 20, 40 ),
-				),
-			),
-			'custom'   => array(
-				'base'   => array_merge(
-					$fall,
-					array(
-						'size_min' => 14,
-						'size_max' => 34,
-						'speed'    => 50,
-						'sway'     => 30,
-						'density'  => 25,
-					)
-				),
-				'ranges' => array(
-					'size_min' => array( 12, 18 ),
-					'size_max' => array( 26, 42 ),
-					'speed'    => array( 35, 70 ),
-					'wind'     => array( -30, 30 ),
-					'sway'     => array( 20, 50 ),
-				),
-			),
+			)
 		);
 	}
 

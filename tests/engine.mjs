@@ -23,7 +23,7 @@ const base = `http://127.0.0.1:${server.address().port}/tests/demo.html`;
 await mkdir(join(root, 'tests/out'), { recursive: true });
 
 const only = process.argv[2];
-const presets = only ? [only] : ['snow', 'hoa-mai', 'hoa-dao', 'mai-dao', 'leaves', 'confetti', 'hearts', 'custom'];
+const presets = only ? [only] : ['snow-still', 'snow-light', 'snow-fresh', 'snow-powder', 'snow-wet', 'snow-blizzard', 'snow', 'hoa-mai', 'hoa-dao', 'mai-dao', 'leaves', 'confetti', 'hearts', 'custom'];
 const sizes = [[1440, 900], [390, 844]];
 const img = JSON.stringify([{ u: '/tests/fixtures/star.svg', w: 2 }, { u: '/tests/fixtures/bell.svg', w: 1 }]);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

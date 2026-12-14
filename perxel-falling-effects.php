@@ -3,7 +3,7 @@
  * Plugin Name:       Perxel Falling Effects
  * Plugin URI:        https://github.com/perxel/wp-falling-effects
  * Description:        Lightweight WebGL snow, petals and any falling object, with a live on-page tuner and a look of your own.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Perxel
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PXFE_VERSION', '1.0.0' );
+define( 'PXFE_VERSION', '1.1.0' );
 define( 'PXFE_FILE', __FILE__ );
 define( 'PXFE_DIR', __DIR__ );
 define( 'PXFE_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );

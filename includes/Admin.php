@@ -243,7 +243,7 @@ class Admin {
 			'colors'         => array( __( 'Colours', 'perxel-falling-effects' ), __( 'Up to 4 colours, each with a weight (how often it is used).', 'perxel-falling-effects' ) ),
 			'edge_color'     => array( __( 'Edge colour', 'perxel-falling-effects' ), __( 'A soft outline so white flakes read on a light page.', 'perxel-falling-effects' ) ),
 			'edge'           => array( __( 'Edge strength', 'perxel-falling-effects' ), __( '0 = no edge, 1 = strongest.', 'perxel-falling-effects' ) ),
-			'crystals'       => array( __( 'Crystals', 'perxel-falling-effects' ), __( 'Snow only: share of six-sided crystals versus soft round flakes.', 'perxel-falling-effects' ) ),
+			'crystals'       => array( __( 'Crystals', 'perxel-falling-effects' ), __( 'Snow only: share of six-sided crystals; the rest are the preset\'s own flakes (soft dots, clumps or grains).', 'perxel-falling-effects' ) ),
 			'size_min'       => array( __( 'Smallest size (px)', 'perxel-falling-effects' ) ),
 			'size_max'       => array( __( 'Largest size (px)', 'perxel-falling-effects' ) ),
 			'opacity_min'    => array( __( 'Lowest opacity', 'perxel-falling-effects' ) ),
@@ -260,9 +260,13 @@ class Admin {
 			'tumble'         => array( __( 'Tumble', 'perxel-falling-effects' ), __( 'Petals and leaves turning in 3D as they fall.', 'perxel-falling-effects' ) ),
 			'tumble_speed'   => array( __( 'Tumble speed', 'perxel-falling-effects' ) ),
 			'spin'           => array( __( 'Spin', 'perxel-falling-effects' ) ),
+			'streak'         => array( __( 'Streak', 'perxel-falling-effects' ), __( 'Stretches fast flakes along their path, like a camera at a slow shutter. For wet snow and blizzards.', 'perxel-falling-effects' ) ),
+			'settle'         => array( __( 'Settle at the bottom', 'perxel-falling-effects' ), __( 'Snow presets only: flakes pile up along the bottom of the screen and slowly melt.', 'perxel-falling-effects' ) ),
+			'settle_height'  => array( __( 'Pile height (px)', 'perxel-falling-effects' ), __( 'The tallest the pile gets.', 'perxel-falling-effects' ) ),
+			'melt'           => array( __( 'Melt speed', 'perxel-falling-effects' ), __( '0 = never melts (fills up to the height), 1 = melts almost as fast as it settles.', 'perxel-falling-effects' ) ),
 			'z_index'        => array( __( 'Layer (z-index)', 'perxel-falling-effects' ), __( 'Raise it if a header or popup covers the effect; it never blocks clicks.', 'perxel-falling-effects' ) ),
-			'interaction'    => array( __( 'Pointer', 'perxel-falling-effects' ), __( 'Push flakes aside around the mouse.', 'perxel-falling-effects' ) ),
-			'radius'         => array( __( 'Push radius (px)', 'perxel-falling-effects' ) ),
+			'interaction'    => array( __( 'Cursor', 'perxel-falling-effects' ), __( 'What flakes do near the mouse: pushed flakes fly off and fall on, melted or popped ones are gone until they come round again. Not on touch screens.', 'perxel-falling-effects' ) ),
+			'radius'         => array( __( 'Cursor radius (px)', 'perxel-falling-effects' ), __( 'How far from the mouse flakes react.', 'perxel-falling-effects' ) ),
 			'start'          => array( __( 'Start', 'perxel-falling-effects' ), __( 'In the site\'s timezone. Empty = from now on.', 'perxel-falling-effects' ) ),
 			'end'            => array( __( 'End', 'perxel-falling-effects' ), __( 'Empty = no end. It stops by itself after this, even on cached pages.', 'perxel-falling-effects' ) ),
 			'yearly'         => array( __( 'Every year', 'perxel-falling-effects' ), __( 'Repeat the same dates every year (the year is ignored).', 'perxel-falling-effects' ) ),
@@ -272,7 +276,7 @@ class Admin {
 			'where'          => array( __( 'Pages', 'perxel-falling-effects' ) ),
 			'pages'          => array( __( 'Chosen pages', 'perxel-falling-effects' ), __( 'Type to filter; Ctrl/Cmd-click to pick several.', 'perxel-falling-effects' ) ),
 			'hide_phones'    => array( __( 'Hide on phones', 'perxel-falling-effects' ), __( 'Screens narrower than 768 px.', 'perxel-falling-effects' ) ),
-			'phone_density'  => array( __( 'Phone density', 'perxel-falling-effects' ), __( 'Multiplier on phones (1 = same as desktop per pixel).', 'perxel-falling-effects' ) ),
+			'phone_density'  => array( __( 'Phone density', 'perxel-falling-effects' ), __( 'How much snow phones get compared with desktop, per screen area (1 = the same). Only when it isn\'t hidden on phones.', 'perxel-falling-effects' ) ),
 			'audience'       => array( __( 'Who sees it', 'perxel-falling-effects' ), __( 'Preview mode: show it only to logged-in users or admins while you try it on a live site.', 'perxel-falling-effects' ) ),
 			'audience_users' => array( __( 'Chosen users', 'perxel-falling-effects' ), __( 'For "Chosen users only": usernames, comma separated.', 'perxel-falling-effects' ) ),
 			'dpr_cap'        => array( __( 'Pixel ratio cap', 'perxel-falling-effects' ), __( 'Lower is lighter on high-density screens.', 'perxel-falling-effects' ) ),
@@ -291,18 +295,27 @@ class Admin {
 	public static function option_labels() {
 		return array(
 			'preset'         => array(
-				'snow'     => __( 'Snow', 'perxel-falling-effects' ),
-				'hoa-mai'  => __( 'Hoa mai (yellow apricot blossom)', 'perxel-falling-effects' ),
-				'hoa-dao'  => __( 'Hoa đào (peach blossom)', 'perxel-falling-effects' ),
-				'mai-dao'  => __( 'Hoa mai + hoa đào', 'perxel-falling-effects' ),
-				'leaves'   => __( 'Leaves', 'perxel-falling-effects' ),
-				'confetti' => __( 'Confetti', 'perxel-falling-effects' ),
-				'hearts'   => __( 'Hearts', 'perxel-falling-effects' ),
-				'custom'   => __( 'Custom images', 'perxel-falling-effects' ),
+				'snow-still'    => __( 'Snow: still (straight down, no wind)', 'perxel-falling-effects' ),
+				'snow-light'    => __( 'Snow: light, on a breeze', 'perxel-falling-effects' ),
+				'snow-fresh'    => __( 'Snow: fresh (big soft clumps)', 'perxel-falling-effects' ),
+				'snow-powder'   => __( 'Snow: powder (fine dots)', 'perxel-falling-effects' ),
+				'snow-wet'      => __( 'Snow: late, wet (heavy grains)', 'perxel-falling-effects' ),
+				'snow-blizzard' => __( 'Snow: blizzard (strong wind)', 'perxel-falling-effects' ),
+				'snow'          => __( 'Snow: crystals', 'perxel-falling-effects' ),
+				'hoa-mai'       => __( 'Hoa mai (yellow apricot blossom)', 'perxel-falling-effects' ),
+				'hoa-dao'       => __( 'Hoa đào (peach blossom)', 'perxel-falling-effects' ),
+				'mai-dao'       => __( 'Hoa mai + hoa đào', 'perxel-falling-effects' ),
+				'leaves'        => __( 'Leaves', 'perxel-falling-effects' ),
+				'confetti'      => __( 'Confetti', 'perxel-falling-effects' ),
+				'hearts'        => __( 'Hearts', 'perxel-falling-effects' ),
+				'custom'        => __( 'Custom images', 'perxel-falling-effects' ),
 			),
 			'interaction'    => array(
-				'off'  => __( 'Off', 'perxel-falling-effects' ),
-				'push' => __( 'Push aside', 'perxel-falling-effects' ),
+				'off'    => __( 'Off', 'perxel-falling-effects' ),
+				'push'   => __( 'Push away', 'perxel-falling-effects' ),
+				'melt'   => __( 'Melt', 'perxel-falling-effects' ),
+				'vanish' => __( 'Vanish', 'perxel-falling-effects' ),
+				'swirl'  => __( 'Swirl', 'perxel-falling-effects' ),
 			),
 			'where'          => array(
 				'all'    => __( 'All pages', 'perxel-falling-effects' ),
@@ -495,14 +508,29 @@ class Admin {
 	 */
 	public static function from_form( array $post, array $before ) {
 		$out = $before;
+		// The settings screen owns only some settings (the rest live in the
+		// admin bar and the fine-tuning panel): touch only the fields it lists.
+		$own = isset( $post['_fields'] ) ? array_filter( array_map( 'trim', explode( ',', (string) $post['_fields'] ) ) ) : array_keys( Settings::schema() );
+		$has = static function ( $key ) use ( $own ) {
+			return in_array( $key, $own, true );
+		};
 		foreach ( Settings::schema() as $key => $field ) {
+			if ( ! $has( $key ) ) {
+				continue;
+			}
 			if ( 'bool' === $field['type'] ) {
 				$out[ $key ] = ! empty( $post[ $key ] );
 			} elseif ( isset( $post[ $key ] ) && ! in_array( $field['type'], array( 'colors', 'images', 'ids' ), true ) ) {
 				$out[ $key ] = $post[ $key ];
 			}
 		}
-		$out['pages'] = isset( $post['pages'] ) ? (array) $post['pages'] : array();
+		if ( $has( 'repeat' ) && isset( $post['repeat'] ) ) {
+			$out['yearly'] = 'yearly' === $post['repeat'];
+			$out['tet']    = 'tet' === $post['repeat'];
+		}
+		if ( $has( 'pages' ) ) {
+			$out['pages'] = isset( $post['pages'] ) ? (array) $post['pages'] : array();
+		}
 
 		$colors = array();
 		foreach ( (array) ( $post['colors_c'] ?? array() ) as $i => $c ) {
@@ -517,6 +545,9 @@ class Admin {
 			$out['colors'] = $colors;
 		}
 
+		if ( ! $has( 'images' ) ) {
+			return isset( $post['preset'] ) && $post['preset'] !== $before['preset'] ? Settings::with_preset( Settings::sanitize( $out ), (string) $post['preset'] ) : Settings::sanitize( $out );
+		}
 		$ids     = wp_parse_id_list( $post['images'] ?? '' );
 		$weights = array_map( 'trim', explode( ',', (string) ( $post['images_w'] ?? '' ) ) );
 		$images  = array();

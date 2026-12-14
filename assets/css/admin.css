@@ -31,3 +31,7 @@
 	width: 100%;
 	max-width: 420px;
 }
+
+.pxfe .pxui-row[hidden] {
+	display: none;
+}

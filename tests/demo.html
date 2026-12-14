@@ -27,7 +27,7 @@
 		edge_color: '#5e6560', edge: 0.5, crystals: 0.6, size_min: 6, size_max: 22, opacity_min: 0.45, opacity_max: 0.95,
 		depth: 0.7, soft_near: 0.4, density: 90, max_count: 2000, speed: 60, wind: 12, gusts: 0.3, sway: 18, sway_freq: 0.4,
 		tumble: 0, tumble_speed: 1.5, spin: 0.4, z_index: 9999, interaction: 'off', radius: 120, hide_phones: false,
-		phone_density: 1, dpr_cap: 1.5, reduced_motion: 'off', auto_lower: true, toggle: false, toggle_corner: 'bottom-left'
+		phone_density: 1, dpr_cap: 1.5, reduced_motion: 'off', auto_lower: true, toggle: false, toggle_corner: 'bottom-left', streak: 0, settle: false, settle_height: 48, melt: 0.3
 	};
 	if (q.get('json')) Object.assign(s, JSON.parse(q.get('json')));
 	if (q.get('preset')) s.preset = q.get('preset');
