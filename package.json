@@ -1,0 +1,14 @@
+{
+	"name": "perxel-falling-effects",
+	"private": true,
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "esbuild src/engine/index.js --bundle --minify --format=iife --target=es2019 --outfile=assets/js/pxfe.min.js && esbuild src/tuner/index.js --bundle --minify --format=iife --target=es2019 --outfile=assets/js/pxfe-tuner.min.js",
+		"size": "node tests/size.mjs"
+	},
+	"devDependencies": {
+		"esbuild": "^0.25.0",
+		"lil-gui": "^0.20.0",
+		"playwright": "^1.50.0"
+	}
+}

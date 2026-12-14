@@ -10,3 +10,4 @@ package-lock.json
 /.idea/
 /dist/
 .env.local
+/tests/out/

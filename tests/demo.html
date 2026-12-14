@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perxel Falling Effects - engine demo</title>
+<style>
+	body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f6f2ea; color: #1c2b22; }
+	header { height: 60vh; background: linear-gradient(135deg, #153e28, #3a5a45 60%, #8a7f6a); color: #ece9df; display: flex; align-items: end; padding: 40px; }
+	header h1 { font-weight: 400; font-size: 48px; margin: 0; }
+	section { padding: 60px 40px; max-width: 800px; }
+	.beige { background: #ece6d9; max-width: none; }
+	#fps { position: fixed; top: 8px; left: 8px; z-index: 100000; background: #000c; color: #fff; padding: 4px 8px; font: 12px monospace; }
+</style>
+</head>
+<body>
+<div id="fps">-</div>
+<header><h1>Falling effects demo</h1></header>
+<section><p>Cream page section. White flakes with a soft edge should read here.</p><p><a href="#" id="link">A link that must stay clickable</a></p></section>
+<section class="beige"><p>Beige section.</p></section>
+<section><p>More text.</p></section>
+<script>
+	// Settings: defaults below, overridden by ?json=<urlencoded settings> or ?preset=.
+	const q = new URLSearchParams(location.search);
+	const s = {
+		enabled: true, preset: 'snow', seed: 20261225, images: [], colors: [{ c: '#ffffff', w: 1 }],
+		edge_color: '#5e6560', edge: 0.5, crystals: 0.6, size_min: 6, size_max: 22, opacity_min: 0.45, opacity_max: 0.95,
+		depth: 0.7, soft_near: 0.4, density: 90, max_count: 2000, speed: 60, wind: 12, gusts: 0.3, sway: 18, sway_freq: 0.4,
+		tumble: 0, tumble_speed: 1.5, spin: 0.4, z_index: 9999, interaction: 'off', radius: 120, hide_phones: false,
+		phone_density: 1, dpr_cap: 1.5, reduced_motion: 'off', auto_lower: true, toggle: false, toggle_corner: 'bottom-left'
+	};
+	if (q.get('json')) Object.assign(s, JSON.parse(q.get('json')));
+	if (q.get('preset')) s.preset = q.get('preset');
+	window.pxfeConfig = { s, from: null, to: null, img: JSON.parse(q.get('img') || '[]'), tune: false, i18n: { on: 'Turn the effect on', off: 'Turn the effect off' } };
+	let frames = 0, t0 = performance.now();
+	window.pxfeFps = 0;
+	(function loop(now) {
+		frames++;
+		if (now - t0 >= 1000) { window.pxfeFps = Math.round(frames * 1000 / (now - t0)); frames = 0; t0 = now;
+			const e = window.PXFE && window.PXFE.engine;
+			document.getElementById('fps').textContent = window.pxfeFps + ' fps' + (e ? ' · ' + e.kind + ' · ' + e.count : ''); }
+		requestAnimationFrame(loop);
+	})(performance.now());
+</script>
+<script src="../assets/js/pxfe.min.js" defer></script>
+</body>
+</html>
