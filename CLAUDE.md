@@ -5,14 +5,21 @@ document (see "Documentation rules" below).
 
 ## What this is
 
-`perxel-example` - a **public** WordPress plugin (repo
-`github.com/perxel/wp-example`, WordPress.org slug `perxel-example`,
+`perxel-falling-effects` - a **public** WordPress plugin (repo
+`github.com/perxel/wp-falling-effects`, WordPress.org slug `perxel-falling-effects`,
 published under the `phucbm` .org account, branded Perxel).
 
-It was scaffolded from
-[`perxel/wp-plugin-starter`](https://github.com/perxel/wp-plugin-starter). If
-this file still says "perxel-example" / "PXEX" / "Example", the
-template tokens have not been replaced yet - see the starter README.
+Falling snow, petals (hoa mai, hoa đào), leaves, confetti, hearts or any Media
+Library image over a site, drawn with plain WebGL (one instanced draw call, the
+motion computed in the vertex shader from time and a per-particle seed; WebGL2,
+then WebGL1 + `ANGLE_instanced_arrays`, then a 2D canvas fallback). The look is
+generated from a seed (Generate rerolls it), and an admin tunes it live on any
+page with `?pxfe-tune` (lil-gui, bundled). A date window (optionally yearly, a
+Tết table 2027-2040), page targeting (all / only / except) and "Who sees it"
+(everyone / logged-in / admins) decide where the loader is printed.
+
+Scaffolded from
+[`perxel/wp-plugin-starter`](https://github.com/perxel/wp-plugin-starter).
 
 **Upstream rule:** the starter is the source of truth for shared process - CI,
 release/deploy, WordPress.org compliance rules, `.distignore`, build scripts, and
@@ -45,81 +52,67 @@ Every Perxel plugin follows these; they are owned by the starter.
 ## Layout
 
 ```
-perxel-example.php      Main file: header, constants, autoloader, UI-kit loader, boot
-uninstall.php               Deletes the option (and any custom tables) on delete
-includes/*.php              One PSR-4-ish class per concern, namespace Perxel_Example\
-includes/views/*.php        Dumb admin templates, fed vars by the screen classes
-assets/css, assets/js       Admin-only CSS/JS (plugin-specific; layout comes from the kit)
-vendor/perxel-ui/           Shared admin-UI kit - vendored only if there is an admin screen, see below
+perxel-falling-effects.php  Main file: header, constants, autoloader, UI-kit loader, boot
+uninstall.php               Deletes the option on delete
+includes/Plugin.php         boot(): Admin, Frontend, Rest, Tuner
+includes/Settings.php       The one option `pxfe_settings`: schema(), defaults(), sanitize(), ranges(); exported to JS
+includes/Schedule.php       is_active( now ), window in the site timezone, yearly repeat, Tết table 2027-2040
+includes/Targeting.php      matches(): all / only / except page ids; WPML ids mapped via `wpml_object_id` (only here)
+includes/Frontend.php       Prints the loader when schedule (± 1 day), targeting and audience match; inline config; cache-plugin exclusions
+includes/Tuner.php          `?pxfe-tune` + manage_options: lil-gui + tuner, REST url + nonce
+includes/Rest.php           POST /pxfe/v1/settings (manage_options), sanitised via Settings, purges known page caches
+includes/Admin.php          Settings -> Falling Effects screen (UI kit), save / generate / import handlers
+includes/views/*.php        Dumb admin templates
+src/engine/*.js             Engine source (ships in the zip: WordPress.org's source rule)
+src/tuner/*.js              Tuner source
+assets/js/pxfe.min.js       Built engine + loader (esbuild, committed)
+assets/js/pxfe-tuner.min.js Built tuner (esbuild, committed)
+assets/js/admin.js          Admin screen JS (media picker, generate)
+assets/vendor/lil-gui/      lil-gui UMD build + LICENSE (MIT)
+tests/                      demo.html (static engine page), engine.mjs + smoke.mjs (Playwright), php/ (plain-php checks)
+vendor/perxel-ui/           Shared admin-UI kit v0.24.0
 languages/                  .pot template
-readme.txt                  WordPress.org listing (keep in sync with README.md + version)
-README.md                   Public-facing GitHub page only (see "Documentation rules")
-bin/                        build-zip.sh, update-ui.sh - identical in every plugin
-.wordpress-org/             Listing assets (icon, banner, screenshots) - not shipped
-.claude/assets-src/         Master/source art for the listing assets - committed, not shipped
-.github/workflows/          lint.yml (PHPCS + Plugin Check), release.yml
+readme.txt / README.md      WordPress.org listing / public GitHub page
+bin/                        build-zip.sh, update-ui.sh, check-suppressions.sh - identical in every plugin
+.wordpress-org/             Listing assets (not shipped); masters in .claude/assets-src/
 ```
 
+Build the JS with `npm install && npm run build` (esbuild); `npm run size`
+prints the gzipped size of the front-end bundle (budget 15 KB, hard cap 20 KB).
+The built files are committed; the plugin has no build step on install.
+
 `includes/` is loaded by the `spl_autoload_register` in the main file (not
-Composer). `Plugin::instance()->boot()` runs on `plugins_loaded` and wires
-`Admin`.
+Composer). `Plugin::instance()->boot()` runs on `plugins_loaded`.
 
 ## Architecture
 
-- **`Plugin`** - singleton. `boot()` wires the admin surface; `activate()` is
-  the activation hook (seed options, create tables).
-- **`Admin`** - owns the menu (one `Tools ->` screen), the shared layout args,
-  asset loading, and the plain-form / `admin-post` handlers. Each screen is a
-  `render_*()` method + a view under `includes/views/`; heavier per-screen logic
-  goes in its own class.
-- **`Settings`** - the one option (`PXEX_OPTION_KEY`), read through typed
-  accessors, written through `update()` / `sanitize()`. Never call
-  `get_option()` for it directly elsewhere.
-
-### Custom tables
-
-The template ships none. When you add them:
-
-- One `includes/Db.php` for schema (`dbDelta` on `Plugin::activate()`, a stored
-  `pxex_db_version` option, `Db::maybe_upgrade()` on `init`), and one repository
-  class that is the *only* code touching the tables.
-- **Bind the table name with the `%i` placeholder - never concatenate it.**
-  `%i` needs WP 6.2+ (the template's floor is already 6.5).
-
-  ```php
-  // Right:
-  $wpdb->get_results(
-      $wpdb->prepare( 'SELECT * FROM %i WHERE run_id = %d', Db::items(), $run_id ),
-      ARRAY_A
-  );
-  // Wrong - WordPress.DB.PreparedSQL.NotPrepared (error-level, blocks .org):
-  $wpdb->get_results( "SELECT * FROM {$table} WHERE run_id = {$run_id}" );
-  ```
-
-- A `SELECT` with only the table (no other args) still goes through
-  `prepare()`: `$wpdb->prepare( 'SELECT COUNT(*) FROM %i', Db::runs() )`.
-- `DROP TABLE`: `$wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table )`.
-- Direct `$wpdb` on your own table is expected; annotate the call:
-  `// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- <reason>`.
-  `dbDelta()` CREATE and uninstall DROP add `WordPress.DB.DirectDatabaseQuery.SchemaChange`.
-- A dynamic `IN (...)` list is the one case with no clean placeholder: build it
-  with `implode( ', ', array_fill( 0, count( $ids ), '%d' ) )` and wrap that one
-  statement in `// phpcs:disable ... WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber` / `// phpcs:enable`.
-- Uncomment the `WordPress.DB.DirectDatabaseQuery` block in `phpcs.xml.dist`.
-- Don't put a bare SQL keyword like `'create'` as a column *value* inside a
-  `$wpdb->insert()`/`update()` call - PHPCS reads it as DDL. Assign it to a
-  variable first.
+- **`Settings`** - `schema()` is the single source: every field's type, default,
+  min/max/options. `sanitize()` walks it (clamps, types, drops unknown keys).
+  `ranges()` holds each preset's "tasteful" Generate ranges. Both go to JS in
+  the config, so the tuner and the admin screen never redefine them.
+- **`Schedule`** - pure functions over a timestamp and the settings; the
+  front end also gets the window as UTC timestamps and no-ops outside it, so a
+  page cache can't keep it running past the end.
+- **`Frontend`** - the only place that decides "print or not". Logged-out
+  visitors get zero bytes unless audience is `everyone`.
+- **Engine** (`src/engine/`) - `index.js` loader (schedule check, reduced
+  motion, visibility, visitor toggle), `gl.js` WebGL2/1 renderer, `canvas2d.js`
+  fallback, `atlas.js` sprite atlas drawn at runtime, `particles.js` per-instance
+  attributes from a seeded PRNG, `rng.js`. Exposes `window.PXFE` (start/stop/
+  update) for the tuner.
+- **Tuner** - lil-gui bound to a live copy of the settings; uniform-only fields
+  call `PXFE.update()`, sprite/count fields rebuild the atlas or instances.
 
 ## Conventions
 
-- **Namespace** `Perxel_Example\` - the slug (`perxel-example`) in
+- **Namespace** `Perxel_Falling_Effects\` - the slug (`perxel-falling-effects`) in
   `Ucfirst_Snake` form, so `WordPress.NamingConventions.PrefixAllGlobals`
   accepts it as the plugin prefix (Plugin Check does not read `phpcs.xml.dist`,
   so a `Vendor\Package`-style namespace would be flagged there). Sub-namespaces
-  are fine (`Perxel_Example\Admin\Foo` -> `includes/Admin/Foo.php`). Hooks,
-  option keys and CSS classes stay `pxex_` / `pxex-`; constants `PXEX_`. Product
-  name is the constant `PXEX_NAME` (no rebrand option).
-- **Text domain** `perxel-example` (= the slug). JS i18n via `wp.i18n`
+  are fine (`Perxel_Falling_Effects\Admin\Foo` -> `includes/Admin/Foo.php`). Hooks,
+  option keys and CSS classes stay `pxfe_` / `pxfe-`; constants `PXFE_`. Product
+  name is the constant `PXFE_NAME` (no rebrand option).
+- **Text domain** `perxel-falling-effects` (= the slug). JS i18n via `wp.i18n`
   (`wp_set_script_translations`); script deps include `wp-i18n`.
 - **Escape at output, no blanket suppressions.** Never `phpcs:disable` a
   `WordPress.Security.*` sniff (EscapeOutput, NonceVerification) for a file or
@@ -235,11 +228,11 @@ Rules that are not obvious and cost real time when re-derived per plugin:
 
 | Rule | Why |
 |---|---|
-| Namespace root = slug in `Ucfirst_Snake` (`Perxel_Example`) | `PrefixAllGlobals` accepts it as the prefix; a `Vendor\Package` namespace is flagged (`NonPrefixedNamespaceFound`) and Plugin Check ignores the `phpcs.xml.dist` prefix list |
+| Namespace root = slug in `Ucfirst_Snake` (`Perxel_Falling_Effects`) | `PrefixAllGlobals` accepts it as the prefix; a `Vendor\Package` namespace is flagged (`NonPrefixedNamespaceFound`) and Plugin Check ignores the `phpcs.xml.dist` prefix list |
 | Custom-table names via `%i`, never string-concatenated | `WordPress.DB.PreparedSQL.NotPrepared` is **error-level** and blocks .org (see "Custom tables") |
 | Name/slug = `<Our brand> <what it does>`; a third-party name (TinyMCE, WooCommerce, ACF, Elementor...) only at the END after `for` (`Perxel Accordion for TinyMCE`, slug `perxel-accordion-for-tinymce`) - see "Naming a plugin" | perxel-tinymce-accordion review 2026-09-29: "TinyMCE" mid-name with no `for` implies official affiliation |
 | No `load_plugin_textdomain()` | .org auto-loads translations (slug == text domain); calling it on `plugins_loaded` is "too early" on WP 6.7+ |
-| Prefix any variable you **assign** in a view (`$pxex_url`); vars passed in via `extract()` are fine | `NonPrefixedVariableFound` fires on template-scope assignments |
+| Prefix any variable you **assign** in a view (`$pxfe_url`); vars passed in via `extract()` are fine | `NonPrefixedVariableFound` fires on template-scope assignments |
 | No `phpcs:disable WordPress.Security.*` anywhere in `includes/` or the main file, and no `EscapeOutput` suppression at all: escape late via `Admin::kit()` (`wp_kses` + `Perxel_UI::allowed_html()`) or `wp_kses()` with a narrow allowlist | Reviewers flag file-wide security disables (perxel-image-optimizer, perxel-ai-translate 2026-09-22) and per-line "escaped earlier" echoes (perxel-ai-translate 2026-09-23); `bin/check-suppressions.sh` enforces both |
 | `set_time_limit()` etc.: `function_exists()` guard + inline `// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- <reason>` | discouraged-function warning |
 | Calling another plugin's hooks (WPML `wpml_*`, WooCommerce): scope a `phpcs.xml.dist` exclude to the wrapper file **and** add the code to `lint.yml` -> `ignore-codes` | `NonPrefixedHooknameFound`; the two tools don't share config |
@@ -252,12 +245,12 @@ Any suppression for a documented false positive goes in *both* places -
 
 ## Releasing
 
-1. Bump the version in `perxel-example.php` (header + `PXEX_VERSION`) and
+1. Bump the version in `perxel-falling-effects.php` (header + `PXFE_VERSION`) and
    `readme.txt` (`Stable tag`); add a changelog entry to both `readme.txt` and
    `CHANGELOG.md`. Merge to `main` first. Tag, plugin `Version:` and `Stable tag`
    must all be equal or the deploy fails before touching SVN.
 2. Create the tag on `main` and publish a GitHub Release. `release.yml`'s `zip`
-   job attaches `perxel-example.zip`; the `deploy` job commits trunk +
+   job attaches `perxel-falling-effects.zip`; the `deploy` job commits trunk +
    `tags/<version>` + `.wordpress-org/` (-> SVN `assets/`) with the SHA-pinned
    10up action. It only runs when the repo variable `DEPLOY_TO_WPORG` is `true`.
 3. Verify `https://wordpress.org/plugins/<slug>/` and
@@ -287,36 +280,3 @@ tag itself; on a manual run it can't, hence the explicit `VERSION`. Do not bump
 versions, tag or publish releases without the maintainer asking.
 
 Build artifacts (`dist/`) are never committed.
-
-## Source of truth (starter repo only)
-
-Delete this section in a generated plugin.
-
-Every Perxel plugin is generated from here, so this repo is the single source of
-truth (SSOT) for everything that is *not* plugin-specific:
-
-| Owned here | Where |
-|---|---|
-| CI: PHPCS + Plugin Check (built-zip approach) | `.github/workflows/lint.yml`, `phpcs.xml.dist` |
-| Release: zip + SHA-pinned WordPress.org deploy, version gate, dry run | `.github/workflows/release.yml` |
-| What ships / what doesn't | `.distignore`, `bin/*.sh` (byte-identical everywhere) |
-| WordPress.org compliance rules and the release / first-submission process | `CLAUDE.md` -> "Documentation rules", "WordPress.org / Plugin Check compliance", "Releasing" |
-| Listing-asset names, sizes and tips | `.wordpress-org/README.md` |
-| House layout and conventions | `includes/`, `CLAUDE.md` |
-
-The admin UI kit is the one exception: its source is
-[`perxel/wp-plugin-ui`](https://github.com/perxel/wp-plugin-ui); plugins with an
-admin screen vendor it with `bin/update-ui.sh` (others skip it - see "Plugins
-without an admin screen").
-
-Rules:
-
-- **Fix shared things here first**, then port to plugins. If a plugin session finds
-  a better CI setup, a new compliance rule or a release gotcha, it goes into the
-  starter in the same sitting - never only into the one plugin, and never as a
-  separate "playbook" in a plugin repo (that is a second source of truth).
-- **Plugin-specific stays in the plugin**: its code, `readme.txt`, listing art,
-  slug/tokens.
-- Existing plugins do **not** auto-sync. When a starter change matters, port it by
-  hand (the slug and prefix tokens are the only expected differences in shared
-  files; `bin/*.sh` should be byte-identical).

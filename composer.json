@@ -1,6 +1,6 @@
 {
-	"name": "perxel/perxel-example",
-	"description": "A short description of what this plugin does.",
+	"name": "perxel/perxel-falling-effects",
+	"description": "Lightweight WebGL snow, petals and any falling object, with a live on-page tuner and a look of your own.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {

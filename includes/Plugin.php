@@ -1,6 +1,6 @@
 <?php
 
-namespace Perxel_Example;
+namespace Perxel_Falling_Effects;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -42,8 +42,8 @@ class Plugin {
 	 * Activation hook. Seed options / create tables here.
 	 */
 	public static function activate() {
-		if ( false === get_option( PXEX_OPTION_KEY, false ) ) {
-			add_option( PXEX_OPTION_KEY, Settings::defaults() );
+		if ( false === get_option( PXFE_OPTION_KEY, false ) ) {
+			add_option( PXFE_OPTION_KEY, Settings::defaults() );
 		}
 	}
 }

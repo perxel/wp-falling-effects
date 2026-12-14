@@ -38,18 +38,18 @@ jobs:
         run: bin/build-zip.sh
 
       - name: Unpack the build
-        run: unzip -q dist/perxel-example.zip -d build
+        run: unzip -q dist/perxel-falling-effects.zip -d build
 
       - name: Run Plugin Check
         uses: wordpress/plugin-check-action@v1
         with:
-          build-dir: ./build/perxel-example
-          # The repo is github.com/perxel/wp-example but the WordPress.org
-          # slug (and text domain) is perxel-example. Without this, every
+          build-dir: ./build/perxel-falling-effects
+          # The repo is github.com/perxel/wp-falling-effects but the WordPress.org
+          # slug (and text domain) is perxel-falling-effects. Without this, every
           # __() call reads as a text-domain mismatch.
-          slug: perxel-example
+          slug: perxel-falling-effects
           # Plugin Check runs its OWN ruleset - it does not read phpcs.xml.dist.
-          # The base template needs no ignores (the Perxel_Example namespace is
+          # The base template needs no ignores (the Perxel_Falling_Effects namespace is
           # slug-shaped, tables use %i). When you add code that trips a
           # *documented* false positive, list the sniff code here AND mirror the
           # exclusion in phpcs.xml.dist. Common cases:

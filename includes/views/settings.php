@@ -2,7 +2,7 @@
 /**
  * Settings screen.
  *
- * @package Perxel_Example
+ * @package Perxel_Falling_Effects
  *
  * @var array $settings  Settings::all().
  * @var bool  $updated   Whether the form just saved.
@@ -14,41 +14,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( $updated ) {
-	\Perxel_Example\Admin::kit( \Perxel_UI::notice( 'success', esc_html__( 'Settings saved.', 'perxel-example' ), array( 'dismissible' => true ) ) );
+	\Perxel_Falling_Effects\Admin::kit( \Perxel_UI::notice( 'success', esc_html__( 'Settings saved.', 'perxel-falling-effects' ), array( 'dismissible' => true ) ) );
 } elseif ( $was_reset ) {
-	\Perxel_Example\Admin::kit( \Perxel_UI::notice( 'success', esc_html__( 'Settings reset to defaults.', 'perxel-example' ), array( 'dismissible' => true ) ) );
+	\Perxel_Falling_Effects\Admin::kit( \Perxel_UI::notice( 'success', esc_html__( 'Settings reset to defaults.', 'perxel-falling-effects' ), array( 'dismissible' => true ) ) );
 }
 
-$pxex_reset_url = wp_nonce_url(
-	add_query_arg( array( 'action' => 'pxex_reset_settings' ), admin_url( 'admin-post.php' ) ),
-	'pxex_reset_settings'
+$pxfe_reset_url = wp_nonce_url(
+	add_query_arg( array( 'action' => 'pxfe_reset_settings' ), admin_url( 'admin-post.php' ) ),
+	'pxfe_reset_settings'
 );
 ?>
-<form id="pxex-settings-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-pxui-dirty-guard>
-	<input type="hidden" name="action" value="pxex_save_settings" />
-	<?php wp_nonce_field( 'pxex_save_settings' ); ?>
+<form id="pxfe-settings-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-pxui-dirty-guard>
+	<input type="hidden" name="action" value="pxfe_save_settings" />
+	<?php wp_nonce_field( 'pxfe_save_settings' ); ?>
 
 	<?php
-	\Perxel_Example\Admin::kit(
+	\Perxel_Falling_Effects\Admin::kit(
 		\Perxel_UI::rows(
 			array(
 				array(
-					'title' => __( 'General', 'perxel-example' ),
+					'title' => __( 'General', 'perxel-falling-effects' ),
 					'rows'  => array(
 						array(
-							'label'   => __( 'Enabled', 'perxel-example' ),
-							'sub'     => esc_html__( 'Turn the plugin on or off without deactivating it.', 'perxel-example' ),
+							'label'   => __( 'Enabled', 'perxel-falling-effects' ),
+							'sub'     => esc_html__( 'Turn the plugin on or off without deactivating it.', 'perxel-falling-effects' ),
 							'content' => \Perxel_UI::toggle(
 								array(
 									'name'    => 'enabled',
 									'checked' => (bool) $settings['enabled'],
-									'label'   => __( 'Enabled', 'perxel-example' ),
+									'label'   => __( 'Enabled', 'perxel-falling-effects' ),
 								)
 							),
 						),
 						array(
-							'label'   => __( 'API key', 'perxel-example' ),
-							'sub'     => esc_html__( 'Example text field. Replace with the settings your plugin needs.', 'perxel-example' ),
+							'label'   => __( 'API key', 'perxel-falling-effects' ),
+							'sub'     => esc_html__( 'Example text field. Replace with the settings your plugin needs.', 'perxel-falling-effects' ),
 							'content' => '<input type="password" name="api_key" autocomplete="off" value="' . esc_attr( $settings['api_key'] ) . '" />',
 						),
 					),
@@ -60,17 +60,17 @@ $pxex_reset_url = wp_nonce_url(
 </form>
 
 <?php
-\Perxel_Example\Admin::kit(
+\Perxel_Falling_Effects\Admin::kit(
 	\Perxel_UI::rows(
 		array(
 			array(
-				'title'  => __( 'Danger zone', 'perxel-example' ),
+				'title'  => __( 'Danger zone', 'perxel-falling-effects' ),
 				'danger' => true,
 				'rows'   => array(
 					array(
-						'label'   => __( 'Reset settings', 'perxel-example' ),
-						'sub'     => esc_html__( 'Restore every setting on this screen to its default.', 'perxel-example' ),
-						'content' => '<a class="button" href="' . esc_url( $pxex_reset_url ) . '">' . esc_html__( 'Reset', 'perxel-example' ) . '</a>',
+						'label'   => __( 'Reset settings', 'perxel-falling-effects' ),
+						'sub'     => esc_html__( 'Restore every setting on this screen to its default.', 'perxel-falling-effects' ),
+						'content' => '<a class="button" href="' . esc_url( $pxfe_reset_url ) . '">' . esc_html__( 'Reset', 'perxel-falling-effects' ) . '</a>',
 					),
 				),
 			),

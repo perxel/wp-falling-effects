@@ -1,13 +1,13 @@
 <?php
 
-namespace Perxel_Example;
+namespace Perxel_Falling_Effects;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Admin surface: one "Tools -> Perxel Example" screen, rendered inside the
+ * Admin surface: one "Tools -> Perxel Falling Effects" screen, rendered inside the
  * shared Perxel UI layout (vendor/perxel-ui). Owns menu registration, asset
  * loading, the shared layout args, and the settings form handlers.
  *
@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Admin {
 
-	const PAGE_SETTINGS = 'pxex';
-	const PAGE_UI       = 'pxex-ui';
+	const PAGE_SETTINGS = 'pxfe';
+	const PAGE_UI       = 'pxfe-ui';
 
 	/**
 	 * Echo markup returned by a Perxel_UI renderer, escaped late through the
@@ -36,10 +36,10 @@ class Admin {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 
-		add_filter( 'plugin_action_links_' . plugin_basename( PXEX_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( PXFE_FILE ), array( $this, 'action_links' ) );
 
-		add_action( 'admin_post_pxex_save_settings', array( $this, 'handle_save_settings' ) );
-		add_action( 'admin_post_pxex_reset_settings', array( $this, 'handle_reset_settings' ) );
+		add_action( 'admin_post_pxfe_save_settings', array( $this, 'handle_save_settings' ) );
+		add_action( 'admin_post_pxfe_reset_settings', array( $this, 'handle_reset_settings' ) );
 	}
 
 	/*
@@ -49,15 +49,15 @@ class Admin {
 
 	public function menu() {
 		add_management_page(
-			PXEX_NAME,
-			PXEX_NAME,
+			PXFE_NAME,
+			PXFE_NAME,
 			'manage_options',
 			self::PAGE_SETTINGS,
 			array( $this, 'render_settings' )
 		);
 
 		$titles = array(
-			self::PAGE_SETTINGS => __( 'Settings', 'perxel-example' ),
+			self::PAGE_SETTINGS => __( 'Settings', 'perxel-falling-effects' ),
 		);
 
 		// The bundled UI-kit showcase - a hidden, maintainer-only screen, and
@@ -68,7 +68,7 @@ class Admin {
 		}
 
 		if ( class_exists( 'Perxel_UI_Layout' ) ) {
-			\Perxel_UI_Layout::set_page_titles( $titles, PXEX_NAME );
+			\Perxel_UI_Layout::set_page_titles( $titles, PXFE_NAME );
 		}
 	}
 
@@ -82,7 +82,7 @@ class Admin {
 		$links[] = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( admin_url( 'tools.php?page=' . self::PAGE_SETTINGS ) ),
-			esc_html__( 'Settings', 'perxel-example' )
+			esc_html__( 'Settings', 'perxel-falling-effects' )
 		);
 		return $links;
 	}
@@ -121,13 +121,13 @@ class Admin {
 			\Perxel_UI::enqueue();
 		}
 
-		$css = PXEX_DIR . '/assets/css/admin.css';
-		wp_enqueue_style( 'pxex-admin', PXEX_URL . '/assets/css/admin.css', array( 'perxel-ui' ), file_exists( $css ) ? (string) filemtime( $css ) : PXEX_VERSION );
+		$css = PXFE_DIR . '/assets/css/admin.css';
+		wp_enqueue_style( 'pxfe-admin', PXFE_URL . '/assets/css/admin.css', array( 'perxel-ui' ), file_exists( $css ) ? (string) filemtime( $css ) : PXFE_VERSION );
 
 		if ( self::PAGE_SETTINGS === $page ) {
-			$js = PXEX_DIR . '/assets/js/settings.js';
-			wp_enqueue_script( 'pxex-settings', PXEX_URL . '/assets/js/settings.js', array( 'perxel-ui', 'wp-i18n' ), file_exists( $js ) ? (string) filemtime( $js ) : PXEX_VERSION, true );
-			wp_set_script_translations( 'pxex-settings', 'perxel-example', PXEX_DIR . '/languages' );
+			$js = PXFE_DIR . '/assets/js/settings.js';
+			wp_enqueue_script( 'pxfe-settings', PXFE_URL . '/assets/js/settings.js', array( 'perxel-ui', 'wp-i18n' ), file_exists( $js ) ? (string) filemtime( $js ) : PXFE_VERSION, true );
+			wp_set_script_translations( 'pxfe-settings', 'perxel-falling-effects', PXFE_DIR . '/languages' );
 		}
 	}
 
@@ -140,7 +140,7 @@ class Admin {
 		static $header = null;
 		if ( null === $header ) {
 			$header = get_file_data(
-				PXEX_FILE,
+				PXFE_FILE,
 				array(
 					'name'       => 'Plugin Name',
 					'plugin_uri' => 'Plugin URI',
@@ -163,7 +163,7 @@ class Admin {
 		$header = $this->plugin_header();
 
 		$pages = array(
-			self::PAGE_SETTINGS => __( 'Settings', 'perxel-example' ),
+			self::PAGE_SETTINGS => __( 'Settings', 'perxel-falling-effects' ),
 		);
 
 		if ( self::can_see_showcase() ) {
@@ -173,18 +173,18 @@ class Admin {
 		return array_merge(
 			array(
 				'title'       => $title,
-				'plugin'      => PXEX_NAME,
-				'version'     => PXEX_VERSION,
+				'plugin'      => PXFE_NAME,
+				'version'     => PXFE_VERSION,
 				'base'        => 'tools.php',
-				'wrap_class'  => 'pxex',
+				'wrap_class'  => 'pxfe',
 				'current'     => $current,
 				'menu'        => array( '' => $pages ),
-				'links'       => array( __( 'Docs', 'perxel-example' ) => $header['plugin_uri'] ),
+				'links'       => array( __( 'Docs', 'perxel-falling-effects' ) => $header['plugin_uri'] ),
 				'author'      => array(
 					'name' => $header['author'],
 					'url'  => $header['author_uri'],
 				),
-				'text_domain' => 'perxel-example',
+				'text_domain' => 'perxel-falling-effects',
 			),
 			$extra
 		);
@@ -209,11 +209,11 @@ class Admin {
 			return;
 		}
 
-		$path = PXEX_DIR . '/includes/views/' . $view . '.php';
+		$path = PXFE_DIR . '/includes/views/' . $view . '.php';
 
 		if ( ! $this->ui_ready() ) {
-			echo '<div class="wrap"><h1>' . esc_html( PXEX_NAME ) . '</h1>';
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'The shared Perxel UI library could not be loaded. Run bin/update-ui.sh to vendor it.', 'perxel-example' ) . '</p></div></div>';
+			echo '<div class="wrap"><h1>' . esc_html( PXFE_NAME ) . '</h1>';
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'The shared Perxel UI library could not be loaded. Run bin/update-ui.sh to vendor it.', 'perxel-falling-effects' ) . '</p></div></div>';
 			return;
 		}
 
@@ -240,16 +240,16 @@ class Admin {
 		);
 
 		$save = get_submit_button(
-			__( 'Save settings', 'perxel-example' ),
+			__( 'Save settings', 'perxel-falling-effects' ),
 			'primary',
-			'pxex-save',
+			'pxfe-save',
 			false,
-			array( 'form' => 'pxex-settings-form' )
+			array( 'form' => 'pxfe-settings-form' )
 		);
 
 		$this->screen(
 			self::PAGE_SETTINGS,
-			__( 'Settings', 'perxel-example' ),
+			__( 'Settings', 'perxel-falling-effects' ),
 			'settings',
 			$vars,
 			array( 'actions' => $save )
@@ -272,9 +272,9 @@ class Admin {
 
 	public function handle_save_settings() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'perxel-example' ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'perxel-falling-effects' ) );
 		}
-		check_admin_referer( 'pxex_save_settings' );
+		check_admin_referer( 'pxfe_save_settings' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above; sanitised in Settings::sanitize().
 		$raw = wp_unslash( $_POST );
@@ -294,9 +294,9 @@ class Admin {
 
 	public function handle_reset_settings() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'perxel-example' ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'perxel-falling-effects' ) );
 		}
-		check_admin_referer( 'pxex_reset_settings' );
+		check_admin_referer( 'pxfe_reset_settings' );
 
 		Settings::reset();
 
