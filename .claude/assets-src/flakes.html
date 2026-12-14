@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style></head>
+<body>
+<script>
+	// The engine alone on a transparent page, for the listing art (in an iframe).
+	const q = new URLSearchParams(location.search);
+	const s = {
+		enabled: true, preset: 'snow', seed: 20261225, images: [], colors: [{ c: '#ffffff', w: 1 }], edge_color: '#5e6560', edge: 0,
+		crystals: 0.8, size_min: 8, size_max: 30, opacity_min: 0.55, opacity_max: 1, depth: 0.7, soft_near: 0.35, density: 220, max_count: 2000,
+		speed: 0.001, wind: 0, gusts: 0, sway: 0, sway_freq: 0.4, tumble: 0, tumble_speed: 1.5, spin: 0.2, z_index: 1, interaction: 'off',
+		radius: 120, hide_phones: false, phone_density: 1, dpr_cap: 2, reduced_motion: 'ignore', auto_lower: false, toggle: false, toggle_corner: 'bottom-left'
+	};
+	if (q.get('json')) Object.assign(s, JSON.parse(q.get('json')));
+	window.pxfeConfig = { s, from: null, to: null, img: [], tune: false, i18n: { on: '', off: '' } };
+</script>
+<script src="../../assets/js/pxfe.min.js"></script>
+</body></html>
