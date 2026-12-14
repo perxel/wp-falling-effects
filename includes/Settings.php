@@ -753,6 +753,46 @@ class Settings {
 	}
 
 	/**
+	 * A new look: a new seed, and Look / Motion values picked within the
+	 * preset's tasteful ranges. Locked groups ('look', 'motion') are kept.
+	 * Colours are never changed (they are the site's brand).
+	 *
+	 * @param array    $s      Settings.
+	 * @param string[] $locked Group names to keep.
+	 * @return array Sanitised settings (not saved).
+	 */
+	public static function generate( array $s, array $locked = array() ) {
+		$s         = self::sanitize( $s );
+		$s['seed'] = wp_rand( 1, 2147483646 );
+		$presets   = self::presets();
+		$ranges    = $presets[ $s['preset'] ]['ranges'] ?? array();
+		$schema    = self::schema();
+		foreach ( $ranges as $key => $range ) {
+			if ( in_array( $schema[ $key ]['group'], $locked, true ) ) {
+				continue;
+			}
+			$s[ $key ] = $range[0] + ( $range[1] - $range[0] ) * wp_rand( 0, 10000 ) / 10000;
+		}
+		return self::sanitize( $s );
+	}
+
+	/**
+	 * Apply a preset's base look over the settings (when the preset changes).
+	 *
+	 * @param array  $s      Settings.
+	 * @param string $preset Preset key.
+	 * @return array
+	 */
+	public static function with_preset( array $s, $preset ) {
+		$presets = self::presets();
+		if ( ! isset( $presets[ $preset ] ) ) {
+			return $s;
+		}
+		$s['preset'] = $preset;
+		return self::sanitize( array_merge( $s, $presets[ $preset ]['base'] ) );
+	}
+
+	/**
 	 * Schema for JS: numeric limits, enum options and defaults only.
 	 *
 	 * @return array

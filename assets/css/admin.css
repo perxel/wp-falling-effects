@@ -1,12 +1,33 @@
 /*
  * Plugin-local admin styles. The layout and every component come from the
  * shared UI kit (enqueued as `perxel-ui`); this file is only for bits that are
- * specific to this plugin. Scope every rule under `.pxfe` so nothing leaks
- * into the rest of wp-admin.
+ * specific to this plugin. Scope every rule under `.pxfe`.
  */
 
-.pxfe input[type="password"],
-.pxfe input[type="text"] {
-	min-width: 320px;
+.pxfe input[type="text"]:not(.pxui-color__hex) {
+	min-width: 240px;
 	max-width: 100%;
+}
+
+.pxfe .pxfe-color {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	margin: 0 12px 4px 0;
+}
+
+.pxfe .pxfe-pages {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 280px;
+}
+
+.pxfe .pxfe-pages select {
+	min-height: 160px;
+}
+
+.pxfe textarea.code {
+	width: 100%;
+	max-width: 420px;
 }

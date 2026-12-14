@@ -36,11 +36,34 @@ class Rest {
 				),
 			)
 		);
+		register_rest_route(
+			self::NS,
+			'/generate',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'generate' ),
+				'permission_callback' => array( $this, 'can' ),
+			)
+		);
 	}
 
 	public function can() {
 		return current_user_can( 'manage_options' );
 	}
+
+	/**
+	 * POST /generate: a new look from the sent settings, not saved.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public function generate( $request ) {
+		$body   = $request->get_json_params();
+		$s      = is_array( $body ) && isset( $body['settings'] ) && is_array( $body['settings'] ) ? $body['settings'] : Settings::all();
+		$locked = is_array( $body ) && isset( $body['locked'] ) ? array_map( 'sanitize_key', (array) $body['locked'] ) : array();
+		return rest_ensure_response( array( 'settings' => Settings::generate( $s, $locked ) ) );
+	}
+
 
 	public function get() {
 		return rest_ensure_response( array( 'settings' => Settings::all() ) );

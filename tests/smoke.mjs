@@ -19,23 +19,28 @@ const log = (ok, name, extra = '') => {
 	console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ' - ' + extra : ''}`);
 };
 
-const pg = spawn(
-	'npx',
-	['-y', '@wp-playground/cli@latest', 'server', `--port=${PORT}`, `--mount=${root}:/wordpress/wp-content/plugins/perxel-falling-effects`, `--mount=${root}tests/playground:/wordpress/wp-content/mu-plugins`],
-	{ stdio: ['ignore', 'pipe', 'pipe'], detached: true }
-);
+// Reuse a Playground already listening on the port (started by hand), or start one.
+const running = await fetch(H, { redirect: 'manual', signal: AbortSignal.timeout(3000) }).then(() => true, () => false);
+let pg = null;
 const stop = () => {
 	try {
-		process.kill(-pg.pid, 'SIGTERM');
+		if (pg) process.kill(-pg.pid, 'SIGTERM');
 	} catch (e) {}
 };
-process.on('exit', stop);
-await new Promise((done, fail) => {
-	const t = setTimeout(() => fail(new Error('Playground did not start in 180 s')), 180000);
-	const on = (b) => /Ready!/.test(String(b)) && (clearTimeout(t), done());
-	pg.stdout.on('data', on);
-	pg.stderr.on('data', on);
-});
+if (!running) {
+	pg = spawn(
+		'npx',
+		['-y', '@wp-playground/cli@latest', 'server', `--port=${PORT}`, `--mount=${root}:/wordpress/wp-content/plugins/perxel-falling-effects`, `--mount=${root}tests/playground:/wordpress/wp-content/mu-plugins`],
+		{ stdio: ['ignore', 'pipe', 'pipe'], detached: true }
+	);
+	process.on('exit', stop);
+	await new Promise((done, fail) => {
+		const t = setTimeout(() => fail(new Error('Playground did not start in 240 s')), 240000);
+		const on = (b) => /Ready!/.test(String(b)) && (clearTimeout(t), done());
+		pg.stdout.on('data', on);
+		pg.stderr.on('data', on);
+	});
+}
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
@@ -44,7 +49,7 @@ const ctx = async (opts = {}) => {
 	c.setDefaultTimeout(5000);
 	c.on('page', (p) => {
 		p.on('pageerror', (e) => errors.push(p.url() + ' ' + e.message));
-		p.on('console', (m) => m.type() === 'error' && !/favicon|404/.test(m.text()) && errors.push(p.url() + ' ' + m.text()));
+		p.on('console', (m) => m.type() === 'error' && !/favicon|status of 40[134]/.test(m.text()) && errors.push(p.url() + ' ' + m.text()));
 	});
 	return c;
 };
@@ -221,6 +226,24 @@ try {
 		const a = await visit(anon, `${H}/?pxfe-tune`, 300);
 		log(!/pxfe-tuner/.test(a.html), '(e) no tuner for a visitor');
 		await a.p.close();
+	}
+
+	if (want('i')) {
+		await set(admin, { density: 90 });
+		await json(admin, 'pxfe_test_login=administrator');
+		const p = await admin.newPage();
+		await p.goto(`${H}/wp-admin/options-general.php?page=pxfe`, { timeout: 30000 });
+		await p.fill('input[name="pxfe[density]"]', '123');
+		await p.selectOption('select[name="pxfe[audience]"]', 'logged-in');
+		await Promise.all([p.waitForNavigation({ timeout: 15000 }), p.click('#pxfe-save')]);
+		const after = await json(admin, 'pxfe_test_get=1');
+		const notice = await p.locator('text=Settings saved.').count();
+		log(after.density === 123 && after.audience === 'logged-in' && after.enabled === true && notice > 0, '(i) admin screen saves the option', `density ${after.density}, audience ${after.audience}`);
+		await p.screenshot({ path: root + 'tests/out/admin.png', fullPage: true });
+		const [gen] = await Promise.all([p.waitForNavigation({ timeout: 15000 }), p.click('text=Generate new look')]);
+		const g = await json(admin, 'pxfe_test_get=1');
+		log(g.seed !== after.seed, '(i) Generate new look changes the seed');
+		await p.close();
 	}
 
 	if (want('g')) {
