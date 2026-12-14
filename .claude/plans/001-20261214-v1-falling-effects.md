@@ -1,6 +1,6 @@
 # 001: Perxel Falling Effects v1 (WebGL snow, petals, any falling object)
 
-Written: 2026-12-14. Status: In progress
+Written: 2026-12-14. Status: Done 2026-12-14
 Depends on: none
 Related: `CLAUDE.md` (starter rules: naming, compliance, releasing), `.wordpress-org/README.md` (listing art sizes). A client install follows in a separate private plan in that client's repo; nothing client-specific belongs in this public repo.
 
@@ -166,9 +166,9 @@ Several scenes (e.g. Christmas and Tết each with their own dates and look, the
 - [x] 4 Frontend
 - [x] 5 Admin screen + REST + tuner
 - [x] 6 Smoke test in WordPress
-- [ ] 7 Listing art
-- [ ] 8 readme.txt + README.md
-- [ ] 9 Version 1.0.0 and the final checks
+- [x] 7 Listing art
+- [x] 8 readme.txt + README.md
+- [x] 9 Version 1.0.0 and the final checks
 
 Results so far (2026-12-14):
 - Step 3: bundle 6.71 KB gzipped (engine + loader); every preset draws at 60 fps in headless Chromium (SwiftShader, WebGL2) at 1440 × 900 and 390 × 844, 0 console errors.
@@ -180,7 +180,13 @@ Decisions taken by the rules:
 - Generate lives in PHP (`Settings::generate()`), used by the admin screen and by the tuner through `POST /pxfe/v1/generate`, so there's one implementation.
 - Owner, mid-run (2026-12-14): the OGCG install must be visible to `phucbm` only, so "Who sees it" gained a fourth choice, `users` (Chosen users, `audience_users` = usernames).
 
+- Step 7: the PERXEL wordmark is cut from perxel/wp-ai-translate's banner master (`.claude/assets-src/perxel-wordmark.png`, made transparent); side-by-side in `.claude/assets-src/compare.png`.
+- Step 9: CI green on the 1.0.0 commit (PHPCS + Plugin Check). `dist/perxel-falling-effects-1.0.0.zip` built. No tag, no release.
+
 Skipped (with the reason):
 - Per-image weights are a comma-separated text field beside the media picker, not one input per image.
 
 Left for the owner:
+- WordPress.org submission (`.claude/docs/wporg-submission.md`), tag and GitHub Release.
+- Merge perxel/wp-plugin-starter#10 (readme Tested up to 7.2).
+- Look at the listing art (`.wordpress-org/`, `.claude/assets-src/compare.png`); the icon's crystals and the font are matched by eye.
