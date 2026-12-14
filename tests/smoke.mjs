@@ -173,6 +173,14 @@ try {
 		v = await visit(admin, `${H}/`, 300);
 		log(v.has, '(c2) admins: an admin gets it');
 		await v.p.close();
+		await set(admin, { audience: 'users', audience_users: ['smoke_administrator'] });
+		v = await visit(admin, `${H}/`, 300);
+		const v2 = await visit(sub, `${H}/`, 300);
+		const v3 = await visit(anon, `${H}/`, 300);
+		log(v.has && !v2.has && !v3.has, '(c2) chosen users: only the listed user gets it');
+		await v.p.close();
+		await v2.p.close();
+		await v3.p.close();
 		await sub.close();
 	}
 

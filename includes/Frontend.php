@@ -50,6 +50,8 @@ class Frontend {
 				return is_user_logged_in();
 			case 'admins':
 				return current_user_can( 'manage_options' );
+			case 'users':
+				return is_user_logged_in() && in_array( wp_get_current_user()->user_login, (array) ( $s['audience_users'] ?? array() ), true );
 		}
 		return true;
 	}

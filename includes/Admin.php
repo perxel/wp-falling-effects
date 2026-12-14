@@ -274,6 +274,7 @@ class Admin {
 			'hide_phones'    => array( __( 'Hide on phones', 'perxel-falling-effects' ), __( 'Screens narrower than 768 px.', 'perxel-falling-effects' ) ),
 			'phone_density'  => array( __( 'Phone density', 'perxel-falling-effects' ), __( 'Multiplier on phones (1 = same as desktop per pixel).', 'perxel-falling-effects' ) ),
 			'audience'       => array( __( 'Who sees it', 'perxel-falling-effects' ), __( 'Preview mode: show it only to logged-in users or admins while you try it on a live site.', 'perxel-falling-effects' ) ),
+			'audience_users' => array( __( 'Chosen users', 'perxel-falling-effects' ), __( 'For "Chosen users only": usernames, comma separated.', 'perxel-falling-effects' ) ),
 			'dpr_cap'        => array( __( 'Pixel ratio cap', 'perxel-falling-effects' ), __( 'Lower is lighter on high-density screens.', 'perxel-falling-effects' ) ),
 			'reduced_motion' => array( __( 'Reduced motion', 'perxel-falling-effects' ), __( 'For visitors who ask their system for less motion.', 'perxel-falling-effects' ) ),
 			'auto_lower'     => array( __( 'Lower the count when slow', 'perxel-falling-effects' ), __( 'Halve the count if the first frames run under 45 fps.', 'perxel-falling-effects' ) ),
@@ -312,6 +313,7 @@ class Admin {
 				'everyone'  => __( 'Everyone', 'perxel-falling-effects' ),
 				'logged-in' => __( 'Logged-in users only (preview)', 'perxel-falling-effects' ),
 				'admins'    => __( 'Administrators only (preview)', 'perxel-falling-effects' ),
+				'users'     => __( 'Chosen users only (preview)', 'perxel-falling-effects' ),
 			),
 			'reduced_motion' => array(
 				'off'    => __( 'Turn the effect off', 'perxel-falling-effects' ),
@@ -369,6 +371,9 @@ class Admin {
 						'label' => $label,
 					)
 				);
+				break;
+			case 'logins':
+				$control = '<input type="text" name="' . esc_attr( $name ) . '" value="' . esc_attr( implode( ', ', (array) $value ) ) . '" aria-label="' . esc_attr( $label ) . '" />';
 				break;
 			case 'datetime':
 				$control = '<input type="datetime-local" name="' . esc_attr( $name ) . '" value="' . esc_attr( str_replace( ' ', 'T', (string) $value ) ) . '" aria-label="' . esc_attr( $label ) . '" />';

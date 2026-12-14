@@ -1,6 +1,6 @@
 # 001: Perxel Falling Effects v1 (WebGL snow, petals, any falling object)
 
-Written: 2026-12-14. Status: Approved 2026-12-14
+Written: 2026-12-14. Status: In progress
 Depends on: none
 Related: `CLAUDE.md` (starter rules: naming, compliance, releasing), `.wordpress-org/README.md` (listing art sizes). A client install follows in a separate private plan in that client's repo; nothing client-specific belongs in this public repo.
 
@@ -159,19 +159,28 @@ Several scenes (e.g. Christmas and Tết each with their own dates and look, the
 
 ## Run log
 
-- [ ] Pre-flight
-- [ ] 1 Scaffold from the starter
-- [ ] 2 Settings, Schedule, Targeting
-- [ ] 3 Engine
-- [ ] 4 Frontend
-- [ ] 5 Admin screen + REST + tuner
-- [ ] 6 Smoke test in WordPress
+- [x] Pre-flight
+- [x] 1 Scaffold from the starter
+- [x] 2 Settings, Schedule, Targeting
+- [x] 3 Engine
+- [x] 4 Frontend
+- [x] 5 Admin screen + REST + tuner
+- [x] 6 Smoke test in WordPress
 - [ ] 7 Listing art
 - [ ] 8 readme.txt + README.md
 - [ ] 9 Version 1.0.0 and the final checks
 
+Results so far (2026-12-14):
+- Step 3: bundle 6.71 KB gzipped (engine + loader); every preset draws at 60 fps in headless Chromium (SwiftShader, WebGL2) at 1440 × 900 and 390 × 844, 0 console errors.
+- Step 6 (`tests/smoke.mjs`, Playground, all passed): (a) canvas on home; (b) zero bytes 5 days before / 3 days after, loader but nothing drawn inside the 1-day pad; (c) only / except / front page; (c2) logged-in, admins, chosen users; (d) reduced motion off / fewer; (e) tuner for admins only, REST Save 200 with nonce, 401 without, 403 for a subscriber, Generate + Save round trip; (g) 7 ms blocking time over 5 s (117 flakes); (f) 0 console errors; (h) uninstall removes the option; (i) admin screen save + Generate.
+
 Decisions taken by the rules:
+- Tết table: Vietnam's dates (UTC+7). 2030 is 2 Feb in Vietnam, 3 Feb in China; checked against Vietnamese lunar calendars (2027, 2030), qppstudio's weekday table (2028-2036) and chinatravel.com / vclock.com.
+- Starter fix (upstream rule): readme `Tested up to: 7.1` fails Plugin Check now that WordPress 7.2 is out. Fixed here; PR to the starter: perxel/wp-plugin-starter#10 (not merged).
+- Generate lives in PHP (`Settings::generate()`), used by the admin screen and by the tuner through `POST /pxfe/v1/generate`, so there's one implementation.
+- Owner, mid-run (2026-12-14): the OGCG install must be visible to `phucbm` only, so "Who sees it" gained a fourth choice, `users` (Chosen users, `audience_users` = usernames).
 
 Skipped (with the reason):
+- Per-image weights are a comma-separated text field beside the media picker, not one input per image.
 
 Left for the owner:

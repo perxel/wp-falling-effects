@@ -46,7 +46,10 @@ if ( ! $settings['enabled'] ) {
 }
 $pxfe_audience = 'everyone' === $settings['audience']
 	? __( 'Everyone sees it.', 'perxel-falling-effects' )
-	: ( 'admins' === $settings['audience'] ? __( 'Preview: only administrators see it.', 'perxel-falling-effects' ) : __( 'Preview: only logged-in users see it.', 'perxel-falling-effects' ) );
+	: ( 'admins' === $settings['audience'] ? __( 'Preview: only administrators see it.', 'perxel-falling-effects' ) : ( 'users' === $settings['audience']
+		/* translators: %s: comma-separated usernames. */
+		? sprintf( __( 'Preview: only these users see it: %s.', 'perxel-falling-effects' ), implode( ', ', $settings['audience_users'] ) )
+		: __( 'Preview: only logged-in users see it.', 'perxel-falling-effects' ) ) );
 $pxfe_tune_url = add_query_arg( 'pxfe-tune', '1', 'only' === $settings['where'] && $settings['pages'] && $settings['pages'][0] ? get_permalink( $settings['pages'][0] ) : home_url( '/' ) );
 $pxfe_gen_form = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">'
 	. '<input type="hidden" name="action" value="pxfe_generate" />'
@@ -184,6 +187,7 @@ $pxfe_imgs = wp_list_pluck( $settings['images'], 'id' );
 							'content' => $pxfe_pages,
 						),
 						$pxfe_row( 'audience' ),
+						$pxfe_row( 'audience_users' ),
 						$pxfe_row( 'hide_phones' ),
 						$pxfe_row( 'phone_density' ),
 					),

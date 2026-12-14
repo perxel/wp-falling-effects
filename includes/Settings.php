@@ -18,7 +18,7 @@ class Settings {
 	const MAX_COLOR = 4;
 
 	/**
-	 * Field schema. Types: bool, int, float, enum, color, datetime, ids, colors, images.
+	 * Field schema. Types: bool, int, float, enum, color, datetime, ids, logins, colors, images.
 	 *
 	 * @return array<string, array>
 	 */
@@ -273,8 +273,13 @@ class Settings {
 			),
 			'audience'       => array(
 				'type'    => 'enum',
-				'options' => array( 'everyone', 'logged-in', 'admins' ),
+				'options' => array( 'everyone', 'logged-in', 'admins', 'users' ),
 				'default' => 'everyone',
+				'group'   => 'where',
+			),
+			'audience_users' => array(
+				'type'    => 'logins',
+				'default' => array(),
 				'group'   => 'where',
 			),
 			// Performance.
@@ -673,6 +678,12 @@ class Settings {
 				}
 				$ids = is_array( $value ) ? array_map( 'absint', $value ) : array();
 				return array_values( array_unique( array_filter( $ids, 'is_int' ) ) );
+			case 'logins':
+				if ( is_string( $value ) ) {
+					$value = explode( ',', $value );
+				}
+				$logins = is_array( $value ) ? array_map( 'sanitize_user', array_map( 'trim', array_map( 'strval', $value ) ) ) : array();
+				return array_values( array_unique( array_filter( $logins ) ) );
 			case 'colors':
 				return self::sanitize_colors( $value, $field['default'] );
 			case 'images':
