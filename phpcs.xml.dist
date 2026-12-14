@@ -8,6 +8,8 @@
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/dist/*</exclude-pattern>
 	<exclude-pattern>/languages/*</exclude-pattern>
+	<!-- Dev-only checks, never shipped (.distignore drops /tests). -->
+	<exclude-pattern>/tests/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>
@@ -89,11 +91,10 @@
 		the code into the lint.yml ignore-codes block (Plugin Check does not read
 		this file).
 	-->
-	<!--
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound">
-		<exclude-pattern>/includes/Wpml.php</exclude-pattern>
+		<!-- WPML's wpml_object_id / wpml_default_language, read in this one file. -->
+		<exclude-pattern>/includes/Targeting.php</exclude-pattern>
 	</rule>
-	-->
 
 	<!--
 		Plugin Check also flags set_time_limit() and similar in a long-running

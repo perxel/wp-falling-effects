@@ -55,5 +55,6 @@ jobs:
           # exclusion in phpcs.xml.dist. Common cases:
           #   WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
           #     - only if you call another plugin's hooks (WPML wpml_*, etc.)
-          # ignore-codes: |
-          #   WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+          # Targeting.php reads WPML's wpml_object_id / wpml_default_language filters.
+          ignore-codes: |
+            WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound

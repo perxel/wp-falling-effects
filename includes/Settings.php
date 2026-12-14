@@ -7,15 +7,577 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Plugin settings storage. One option (PXFE_OPTION_KEY) holding an array.
- * Read through the typed accessors, never get_option() directly.
+ * The one option (PXFE_OPTION_KEY). schema() is the single source of truth:
+ * every field's type, default and limits. sanitize() walks it, the admin screen
+ * and the tuner read it (it is exported to JS), nothing else redefines a field.
  */
 class Settings {
 
-	public static function defaults() {
+	const PRESETS   = array( 'snow', 'hoa-mai', 'hoa-dao', 'mai-dao', 'leaves', 'confetti', 'hearts', 'custom' );
+	const MAX_IMAGE = 8;
+	const MAX_COLOR = 4;
+
+	/**
+	 * Field schema. Types: bool, int, float, enum, color, datetime, ids, colors, images.
+	 *
+	 * @return array<string, array>
+	 */
+	public static function schema() {
 		return array(
-			'api_key' => '',
-			'enabled' => true,
+			// Effect.
+			'enabled'        => array(
+				'type'    => 'bool',
+				'default' => true,
+				'group'   => 'effect',
+			),
+			'preset'         => array(
+				'type'    => 'enum',
+				'options' => self::PRESETS,
+				'default' => 'snow',
+				'group'   => 'effect',
+			),
+			'seed'           => array(
+				'type'    => 'int',
+				'min'     => 1,
+				'max'     => 2147483646,
+				'default' => 20261225,
+				'group'   => 'effect',
+			),
+			'images'         => array(
+				'type'    => 'images',
+				'default' => array(),
+				'group'   => 'effect',
+			),
+			// Look.
+			'colors'         => array(
+				'type'    => 'colors',
+				'default' => array(
+					array(
+						'c' => '#ffffff',
+						'w' => 1,
+					),
+				),
+				'group'   => 'look',
+			),
+			'edge_color'     => array(
+				'type'    => 'color',
+				'default' => '#5e6560',
+				'group'   => 'look',
+			),
+			'edge'           => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0,
+				'group'   => 'look',
+			),
+			'crystals'       => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.6,
+				'group'   => 'look',
+			),
+			'size_min'       => array(
+				'type'    => 'float',
+				'min'     => 2,
+				'max'     => 120,
+				'default' => 6,
+				'group'   => 'look',
+			),
+			'size_max'       => array(
+				'type'    => 'float',
+				'min'     => 2,
+				'max'     => 160,
+				'default' => 22,
+				'group'   => 'look',
+			),
+			'opacity_min'    => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.45,
+				'group'   => 'look',
+			),
+			'opacity_max'    => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.95,
+				'group'   => 'look',
+			),
+			'depth'          => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.7,
+				'group'   => 'look',
+			),
+			'soft_near'      => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.4,
+				'group'   => 'look',
+			),
+			// Motion.
+			'density'        => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 600,
+				'default' => 90,
+				'group'   => 'motion',
+			),
+			'max_count'      => array(
+				'type'    => 'int',
+				'min'     => 0,
+				'max'     => 10000,
+				'default' => 2000,
+				'group'   => 'motion',
+			),
+			'speed'          => array(
+				'type'    => 'float',
+				'min'     => 5,
+				'max'     => 400,
+				'default' => 60,
+				'group'   => 'motion',
+			),
+			'wind'           => array(
+				'type'    => 'float',
+				'min'     => -200,
+				'max'     => 200,
+				'default' => 12,
+				'group'   => 'motion',
+			),
+			'gusts'          => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0.3,
+				'group'   => 'motion',
+			),
+			'sway'           => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 120,
+				'default' => 18,
+				'group'   => 'motion',
+			),
+			'sway_freq'      => array(
+				'type'    => 'float',
+				'min'     => 0.05,
+				'max'     => 3,
+				'default' => 0.4,
+				'group'   => 'motion',
+			),
+			'tumble'         => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 1,
+				'default' => 0,
+				'group'   => 'motion',
+			),
+			'tumble_speed'   => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 6,
+				'default' => 1.5,
+				'group'   => 'motion',
+			),
+			'spin'           => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 4,
+				'default' => 0.4,
+				'group'   => 'motion',
+			),
+			// Scene.
+			'z_index'        => array(
+				'type'    => 'int',
+				'min'     => -1,
+				'max'     => 2147483647,
+				'default' => 9999,
+				'group'   => 'scene',
+			),
+			'interaction'    => array(
+				'type'    => 'enum',
+				'options' => array( 'off', 'push' ),
+				'default' => 'off',
+				'group'   => 'scene',
+			),
+			'radius'         => array(
+				'type'    => 'float',
+				'min'     => 20,
+				'max'     => 400,
+				'default' => 120,
+				'group'   => 'scene',
+			),
+			// When.
+			'start'          => array(
+				'type'    => 'datetime',
+				'default' => '',
+				'group'   => 'when',
+			),
+			'end'            => array(
+				'type'    => 'datetime',
+				'default' => '',
+				'group'   => 'when',
+			),
+			'yearly'         => array(
+				'type'    => 'bool',
+				'default' => false,
+				'group'   => 'when',
+			),
+			'tet'            => array(
+				'type'    => 'bool',
+				'default' => false,
+				'group'   => 'when',
+			),
+			'tet_before'     => array(
+				'type'    => 'int',
+				'min'     => 0,
+				'max'     => 30,
+				'default' => 3,
+				'group'   => 'when',
+			),
+			'tet_after'      => array(
+				'type'    => 'int',
+				'min'     => 0,
+				'max'     => 30,
+				'default' => 7,
+				'group'   => 'when',
+			),
+			// Where.
+			'where'          => array(
+				'type'    => 'enum',
+				'options' => array( 'all', 'only', 'except' ),
+				'default' => 'all',
+				'group'   => 'where',
+			),
+			'pages'          => array(
+				'type'    => 'ids',
+				'default' => array(),
+				'group'   => 'where',
+			),
+			'hide_phones'    => array(
+				'type'    => 'bool',
+				'default' => false,
+				'group'   => 'where',
+			),
+			'phone_density'  => array(
+				'type'    => 'float',
+				'min'     => 0,
+				'max'     => 2,
+				'default' => 1,
+				'group'   => 'where',
+			),
+			'audience'       => array(
+				'type'    => 'enum',
+				'options' => array( 'everyone', 'logged-in', 'admins' ),
+				'default' => 'everyone',
+				'group'   => 'where',
+			),
+			// Performance.
+			'dpr_cap'        => array(
+				'type'    => 'float',
+				'min'     => 1,
+				'max'     => 3,
+				'default' => 1.5,
+				'group'   => 'performance',
+			),
+			'reduced_motion' => array(
+				'type'    => 'enum',
+				'options' => array( 'off', 'fewer', 'ignore' ),
+				'default' => 'off',
+				'group'   => 'performance',
+			),
+			'auto_lower'     => array(
+				'type'    => 'bool',
+				'default' => true,
+				'group'   => 'performance',
+			),
+			// Visitor toggle.
+			'toggle'         => array(
+				'type'    => 'bool',
+				'default' => false,
+				'group'   => 'toggle',
+			),
+			'toggle_corner'  => array(
+				'type'    => 'enum',
+				'options' => array( 'bottom-left', 'bottom-right', 'top-left', 'top-right' ),
+				'default' => 'bottom-left',
+				'group'   => 'toggle',
+			),
+		);
+	}
+
+	/**
+	 * @return array Default value per field.
+	 */
+	public static function defaults() {
+		$out = array();
+		foreach ( self::schema() as $key => $field ) {
+			$out[ $key ] = $field['default'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Per-preset base look (applied when the preset changes) and the ranges
+	 * Generate picks from: [ min, max ] per numeric field, plus colour palettes.
+	 *
+	 * @return array<string, array>
+	 */
+	public static function presets() {
+		$fall = array(
+			'tumble'       => 0.85,
+			'tumble_speed' => 1.6,
+			'spin'         => 0.8,
+		);
+		return array(
+			'snow'     => array(
+				'base'   => array(
+					'colors'    => array(
+						array(
+							'c' => '#ffffff',
+							'w' => 1,
+						),
+					),
+					'tumble'    => 0,
+					'size_min'  => 6,
+					'size_max'  => 22,
+					'speed'     => 60,
+					'sway'      => 18,
+					'spin'      => 0.4,
+					'soft_near' => 0.4,
+				),
+				'ranges' => array(
+					'crystals'  => array( 0.35, 0.9 ),
+					'size_min'  => array( 4, 8 ),
+					'size_max'  => array( 16, 30 ),
+					'speed'     => array( 40, 85 ),
+					'wind'      => array( -25, 25 ),
+					'gusts'     => array( 0.1, 0.5 ),
+					'sway'      => array( 10, 30 ),
+					'sway_freq' => array( 0.25, 0.7 ),
+					'spin'      => array( 0.1, 0.8 ),
+					'depth'     => array( 0.5, 0.9 ),
+					'soft_near' => array( 0.2, 0.6 ),
+				),
+			),
+			'hoa-mai'  => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'colors'   => array(
+							array(
+								'c' => '#ffd23f',
+								'w' => 3,
+							),
+							array(
+								'c' => '#ffb703',
+								'w' => 2,
+							),
+						),
+						'size_min' => 12,
+						'size_max' => 30,
+						'speed'    => 45,
+						'sway'     => 40,
+						'density'  => 30,
+					)
+				),
+				'ranges' => array(
+					'size_min'     => array( 10, 16 ),
+					'size_max'     => array( 24, 38 ),
+					'speed'        => array( 30, 60 ),
+					'wind'         => array( -30, 30 ),
+					'sway'         => array( 25, 55 ),
+					'sway_freq'    => array( 0.2, 0.5 ),
+					'tumble'       => array( 0.6, 1 ),
+					'tumble_speed' => array( 0.8, 2.2 ),
+				),
+			),
+			'hoa-dao'  => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'colors'   => array(
+							array(
+								'c' => '#ffb7c5',
+								'w' => 3,
+							),
+							array(
+								'c' => '#f78fa7',
+								'w' => 2,
+							),
+						),
+						'size_min' => 12,
+						'size_max' => 28,
+						'speed'    => 45,
+						'sway'     => 40,
+						'density'  => 30,
+					)
+				),
+				'ranges' => array(
+					'size_min'     => array( 10, 16 ),
+					'size_max'     => array( 22, 36 ),
+					'speed'        => array( 30, 60 ),
+					'wind'         => array( -30, 30 ),
+					'sway'         => array( 25, 55 ),
+					'tumble'       => array( 0.6, 1 ),
+					'tumble_speed' => array( 0.8, 2.2 ),
+				),
+			),
+			'mai-dao'  => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'colors'   => array(
+							array(
+								'c' => '#ffd23f',
+								'w' => 1,
+							),
+							array(
+								'c' => '#ffb7c5',
+								'w' => 1,
+							),
+						),
+						'size_min' => 12,
+						'size_max' => 30,
+						'speed'    => 45,
+						'sway'     => 40,
+						'density'  => 30,
+					)
+				),
+				'ranges' => array(
+					'size_min'     => array( 10, 16 ),
+					'size_max'     => array( 24, 36 ),
+					'speed'        => array( 30, 60 ),
+					'wind'         => array( -30, 30 ),
+					'sway'         => array( 25, 55 ),
+					'tumble'       => array( 0.6, 1 ),
+					'tumble_speed' => array( 0.8, 2.2 ),
+				),
+			),
+			'leaves'   => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'colors'   => array(
+							array(
+								'c' => '#d9822b',
+								'w' => 2,
+							),
+							array(
+								'c' => '#b5482a',
+								'w' => 1,
+							),
+							array(
+								'c' => '#e8b03a',
+								'w' => 1,
+							),
+						),
+						'size_min' => 14,
+						'size_max' => 34,
+						'speed'    => 55,
+						'sway'     => 45,
+						'density'  => 20,
+					)
+				),
+				'ranges' => array(
+					'size_min' => array( 12, 18 ),
+					'size_max' => array( 26, 42 ),
+					'speed'    => array( 40, 75 ),
+					'wind'     => array( -50, 50 ),
+					'sway'     => array( 30, 60 ),
+					'tumble'   => array( 0.7, 1 ),
+				),
+			),
+			'confetti' => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'colors'       => array(
+							array(
+								'c' => '#ef476f',
+								'w' => 1,
+							),
+							array(
+								'c' => '#ffd166',
+								'w' => 1,
+							),
+							array(
+								'c' => '#06d6a0',
+								'w' => 1,
+							),
+							array(
+								'c' => '#118ab2',
+								'w' => 1,
+							),
+						),
+						'size_min'     => 6,
+						'size_max'     => 14,
+						'speed'        => 90,
+						'sway'         => 20,
+						'tumble_speed' => 3,
+						'density'      => 50,
+					)
+				),
+				'ranges' => array(
+					'speed'        => array( 70, 130 ),
+					'wind'         => array( -20, 20 ),
+					'sway'         => array( 10, 30 ),
+					'tumble_speed' => array( 2, 4.5 ),
+				),
+			),
+			'hearts'   => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'colors'   => array(
+							array(
+								'c' => '#ff4d6d',
+								'w' => 2,
+							),
+							array(
+								'c' => '#ff8fa3',
+								'w' => 1,
+							),
+						),
+						'size_min' => 10,
+						'size_max' => 24,
+						'speed'    => 50,
+						'sway'     => 30,
+						'tumble'   => 0.5,
+						'density'  => 25,
+					)
+				),
+				'ranges' => array(
+					'size_min' => array( 8, 14 ),
+					'size_max' => array( 18, 30 ),
+					'speed'    => array( 35, 65 ),
+					'sway'     => array( 20, 40 ),
+				),
+			),
+			'custom'   => array(
+				'base'   => array_merge(
+					$fall,
+					array(
+						'size_min' => 14,
+						'size_max' => 34,
+						'speed'    => 50,
+						'sway'     => 30,
+						'density'  => 25,
+					)
+				),
+				'ranges' => array(
+					'size_min' => array( 12, 18 ),
+					'size_max' => array( 26, 42 ),
+					'speed'    => array( 35, 70 ),
+					'wind'     => array( -30, 30 ),
+					'sway'     => array( 20, 50 ),
+				),
+			),
 		);
 	}
 
@@ -24,11 +586,16 @@ class Settings {
 	 */
 	public static function all() {
 		$saved = get_option( PXFE_OPTION_KEY, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		if ( is_string( $saved ) ) {
+			// Stored as JSON text (e.g. `wp option update ... '<json>'` without --format=json).
+			$decoded = json_decode( $saved, true );
+			$saved   = is_array( $decoded ) ? $decoded : array();
+		}
+		return self::sanitize( wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() ) );
 	}
 
 	/**
-	 * @param string $key One of the defaults keys.
+	 * @param string $key One of the schema keys.
 	 * @return mixed
 	 */
 	public static function get( $key ) {
@@ -36,19 +603,16 @@ class Settings {
 		return $all[ $key ] ?? null;
 	}
 
-	public static function api_key() {
-		return (string) self::get( 'api_key' );
-	}
-
-	public static function is_enabled() {
-		return (bool) self::get( 'enabled' );
-	}
-
 	/**
+	 * Merge, sanitise and store.
+	 *
 	 * @param array $values Partial or full settings.
+	 * @return array The stored settings.
 	 */
 	public static function update( array $values ) {
-		update_option( PXFE_OPTION_KEY, wp_parse_args( $values, self::all() ) );
+		$clean = self::sanitize( array_merge( self::all(), $values ) );
+		update_option( PXFE_OPTION_KEY, $clean );
+		return $clean;
 	}
 
 	public static function reset() {
@@ -56,15 +620,148 @@ class Settings {
 	}
 
 	/**
-	 * Sanitise a raw settings-form submission into a storable array.
+	 * Sanitise any settings-shaped input: unknown keys dropped, every value
+	 * typed and clamped, missing keys get their default.
 	 *
-	 * @param array $raw $_POST-shaped input (already unslashed).
+	 * @param array $raw Input (already unslashed).
 	 * @return array
 	 */
 	public static function sanitize( array $raw ) {
-		return array(
-			'api_key' => isset( $raw['api_key'] ) ? sanitize_text_field( $raw['api_key'] ) : '',
-			'enabled' => ! empty( $raw['enabled'] ),
-		);
+		$out = array();
+		foreach ( self::schema() as $key => $field ) {
+			$value       = array_key_exists( $key, $raw ) ? $raw[ $key ] : $field['default'];
+			$out[ $key ] = self::sanitize_field( $value, $field );
+		}
+		if ( $out['size_max'] < $out['size_min'] ) {
+			$out['size_max'] = $out['size_min'];
+		}
+		if ( $out['opacity_max'] < $out['opacity_min'] ) {
+			$out['opacity_max'] = $out['opacity_min'];
+		}
+		return $out;
+	}
+
+	/**
+	 * @param mixed $value Raw value.
+	 * @param array $field Schema entry.
+	 * @return mixed
+	 */
+	protected static function sanitize_field( $value, array $field ) {
+		switch ( $field['type'] ) {
+			case 'bool':
+				if ( is_string( $value ) ) {
+					return in_array( strtolower( $value ), array( '1', 'true', 'on', 'yes' ), true );
+				}
+				return (bool) $value;
+			case 'int':
+				$n = is_numeric( $value ) ? (int) round( (float) $value ) : $field['default'];
+				return max( $field['min'], min( $field['max'], $n ) );
+			case 'float':
+				$n = is_numeric( $value ) ? (float) $value : (float) $field['default'];
+				return round( max( $field['min'], min( $field['max'], $n ) ), 4 );
+			case 'enum':
+				$value = is_string( $value ) ? $value : '';
+				return in_array( $value, $field['options'], true ) ? $value : $field['default'];
+			case 'color':
+				$c = is_string( $value ) ? sanitize_hex_color( $value ) : null;
+				return $c ? strtolower( $c ) : $field['default'];
+			case 'datetime':
+				return self::sanitize_datetime( $value );
+			case 'ids':
+				if ( is_string( $value ) ) {
+					$value = explode( ',', $value );
+				}
+				$ids = is_array( $value ) ? array_map( 'absint', $value ) : array();
+				return array_values( array_unique( array_filter( $ids, 'is_int' ) ) );
+			case 'colors':
+				return self::sanitize_colors( $value, $field['default'] );
+			case 'images':
+				return self::sanitize_images( $value );
+		}
+		return $field['default'];
+	}
+
+	/**
+	 * Accepts "Y-m-d H:i", "Y-m-d\TH:i" or "Y-m-d" (00:00). Empty means open-ended.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string "Y-m-d H:i" or ''.
+	 */
+	public static function sanitize_datetime( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+		$value = trim( str_replace( 'T', ' ', $value ) );
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2})(?::\d{2})?)?$/', $value, $m ) ) {
+			$h  = isset( $m[4] ) ? (int) $m[4] : 0;
+			$mi = isset( $m[5] ) ? (int) $m[5] : 0;
+			if ( checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) && $h < 24 && $mi < 60 ) {
+				return sprintf( '%04d-%02d-%02d %02d:%02d', $m[1], $m[2], $m[3], $h, $mi );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * @param mixed $value    Raw list of { c, w } or hex strings.
+	 * @param array $fallback Default.
+	 * @return array
+	 */
+	protected static function sanitize_colors( $value, array $fallback ) {
+		$out = array();
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				$hex = is_array( $item ) ? ( $item['c'] ?? '' ) : $item;
+				$w   = is_array( $item ) && isset( $item['w'] ) && is_numeric( $item['w'] ) ? (float) $item['w'] : 1;
+				$hex = is_string( $hex ) ? sanitize_hex_color( $hex ) : null;
+				if ( $hex ) {
+					$out[] = array(
+						'c' => strtolower( $hex ),
+						'w' => round( max( 0, min( 10, $w ) ), 2 ),
+					);
+				}
+				if ( count( $out ) >= self::MAX_COLOR ) {
+					break;
+				}
+			}
+		}
+		return $out ? $out : $fallback;
+	}
+
+	/**
+	 * @param mixed $value Raw list of { id, w }.
+	 * @return array
+	 */
+	protected static function sanitize_images( $value ) {
+		$out = array();
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				$id = is_array( $item ) ? absint( $item['id'] ?? 0 ) : absint( $item );
+				$w  = is_array( $item ) && isset( $item['w'] ) && is_numeric( $item['w'] ) ? (float) $item['w'] : 1;
+				if ( $id ) {
+					$out[] = array(
+						'id' => $id,
+						'w'  => round( max( 0, min( 10, $w ) ), 2 ),
+					);
+				}
+				if ( count( $out ) >= self::MAX_IMAGE ) {
+					break;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Schema for JS: numeric limits, enum options and defaults only.
+	 *
+	 * @return array
+	 */
+	public static function schema_for_js() {
+		$out = array();
+		foreach ( self::schema() as $key => $field ) {
+			$out[ $key ] = array_intersect_key( $field, array_flip( array( 'type', 'min', 'max', 'options', 'default', 'group' ) ) );
+		}
+		return $out;
 	}
 }
