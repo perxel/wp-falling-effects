@@ -8,33 +8,35 @@ Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight WebGL snow, petals and any falling object, with a live on-page tuner and a look of your own.
+Lightweight WebGL snow, petals and any falling object, run from the admin bar, with a look of your own.
 
 == Description ==
 
 Falling snow for Christmas, hoa mai and hoa đào petals for Lunar New Year, leaves, confetti, hearts, or any image you choose, drifting over your site. Light enough to leave on, and easy to make your own.
 
-**1. Your snowfall is yours.** The flakes are generated from a seed: six-sided crystal shapes, a mix of sizes, how they drift, how they look with depth. **Generate** picks a new seed and a new look within tasteful ranges, and the seed is saved. Two sites using this plugin never look the same unless they choose to.
+**1. Run it from the admin bar.** Logged in as an administrator, the ❄ menu at the top of every page picks the effect, what the cursor does, who sees it and when it turns off, and ticks Settle at the bottom, Pause and Hide on phones. One click saves and clears the page cache. The settings screen keeps the rest: start date, repeat, pages, your own images.
 
-**2. Tweak it live on your own page.** Logged in as an administrator, pick **Falling Effects → Open live tuner** in the admin bar on any page (or add `?pxfe-tune` to its address) and a small panel appears over your real design. Every change shows at once, and **Save** stores it. Visitors never load the panel.
+**2. Seven kinds of snow.** Still (straight down), light, fresh clumps, fine powder, late wet snow, blizzard and crystals, each with its own flake shapes and wind. Optionally the snow settles along the bottom of the screen in drifts and slowly melts.
 
-**3. Light.** About 7 KB gzipped on the front end: one WebGL draw call, the motion worked out on the graphics card from time and a seed, no jQuery, no three.js, no CSS file, and no image files for the presets (they are drawn in the browser).
+**3. Your snowfall is yours.** The flakes are generated from a seed: crystal shapes, a mix of sizes, how they drift. **Generate** picks a new look within tasteful ranges. The fine-tuning panel (from the ❄ menu) changes colour, amount, size, speed, wind and outline over your real design, and **Save** stores it. Visitors never load the panel.
 
-**4. Any falling object, free.** Built-in presets plus up to 8 images from your Media Library (PNG, WebP, SVG, JPEG), each with its own weight. Every feature is free; there is no Pro version.
+**4. A cursor that follows physics.** Flakes near the mouse can be pushed away and fall on, melt into drops that fall, pop, or swirl in its wake. Off on touch screens.
 
-**5. Petals that tumble.** Petals, leaves and confetti turn in 3D as they fall, sway and catch the wind, instead of sliding down flat.
+**5. Light.** About 9 KB gzipped on the front end: one WebGL draw call, the fall worked out on the graphics card from time and a seed, no jQuery, no three.js, no CSS file, no image files for the presets (they are drawn in the browser, in idle time after the page has loaded).
 
-**6. When and where.** A date range in your site's timezone, optionally every year, and all pages, only chosen pages, or all pages except some. A Lunar New Year (Tết) option fills in the dates from a table for 2027 to 2040.
+**6. Any falling object, free.** Hoa mai and hoa đào petals that tumble in 3D, leaves, confetti, hearts, and up to 8 images from your Media Library (PNG, WebP, SVG, JPEG), each with its own weight. Every feature is free; there is no Pro version.
 
-**7. Polite by default.** It pauses when the tab is hidden, respects the visitor's reduced-motion setting, lowers its own count when the frame rate drops, never blocks clicks, and is hidden from screen readers.
+**7. When and where.** A date range in your site's timezone, optionally every year, and all pages, only chosen pages, or all pages except some. A Lunar New Year (Tết) option fills in the dates from a table for 2027 to 2040.
+
+**8. Polite by default.** It pauses when the tab is hidden, respects the visitor's reduced-motion setting, lowers its own count when the frame rate drops, never blocks clicks, and is hidden from screen readers.
 
 = Preview on a live site =
 
-"Who sees it" shows the effect to everyone, to logged-in users only, to administrators only, or to the usernames you list. Visitors who are not included get no extra bytes at all, so you can try a look on a live site before you show it.
+"Who sees it" in the ❄ menu shows the effect to everyone, to logged-in users only, to administrators only, or to the users you tick. Visitors who are not included get no extra bytes at all, so you can try a look on a live site before you show it.
 
 = Compared with other snow plugins =
 
-There is no Pro tier: custom images, speed, size and dates are all in the free plugin. The front end is about 7 KB gzipped and draws everything in one WebGL call, with a 2D canvas fallback for old browsers. And because the look comes from a seed you can reroll and fine-tune on your own page, your snowfall is not the same one every other site has.
+There is no Pro tier: custom images, speed, size and dates are all in the free plugin. The front end is about 9 KB gzipped and draws everything in one WebGL call, with a 2D canvas fallback for old browsers. And because the look comes from a seed you can reroll and fine-tune on your own page, your snowfall is not the same one every other site has.
 
 = Source code =
 
@@ -42,7 +44,7 @@ The readable source of the built scripts is in the plugin's `src/` folder and on
 
 = Third-party library =
 
-The live tuner uses lil-gui 0.20.0 (MIT licence, https://lil-gui.georgealways.com), bundled in `assets/vendor/lil-gui/`. It loads only for administrators with `?pxfe-tune`.
+The fine-tuning panel uses lil-gui 0.20.0 (MIT licence, https://lil-gui.georgealways.com), bundled in `assets/vendor/lil-gui/`. It loads only for administrators who open the panel.
 
 == External services ==
 
@@ -52,13 +54,13 @@ This plugin makes no external requests. Everything is bundled.
 
 1. Upload the plugin to `/wp-content/plugins/perxel-falling-effects`, or install it from the Plugins screen.
 2. Activate it. Snow starts falling on every page.
-3. Go to **Settings -> Falling Effects** to choose the preset, the dates and the pages, or click **Open live tuner** to adjust the look on your own page.
+3. Use the ❄ menu in the admin bar on any page to choose the effect, who sees it and when it turns off, or open the fine-tuning panel to adjust the look. **Settings -> Falling Effects** has the start date, repeat, pages and your own images.
 
 == Frequently Asked Questions ==
 
 = Will it slow my site down? =
 
-The script is about 7 KB gzipped, loads deferred in the footer and does almost no work on the main thread: the graphics card moves every flake. If the first frames run under 45 fps it halves the number of flakes by itself. Outside the date window and on pages where it doesn't run, nothing is added to the page at all.
+The script is about 9 KB gzipped, loads deferred in the footer and does almost no work on the main thread: the graphics card moves every flake, and the flake images are drawn in idle time after the page has loaded. If the first frames run under 45 fps it halves the number of flakes by itself. Outside the date window and on pages where it doesn't run, nothing is added to the page at all.
 
 = Does it work with caching plugins? =
 
@@ -74,15 +76,15 @@ The canvas is hidden from screen readers and never catches clicks or taps. You c
 
 = How do I get a new look? =
 
-Click **Generate new look** on the settings screen, or **Generate** in the live tuner. Lock the Look or Motion group in the tuner to keep it while the rest changes.
+Pick another effect in the ❄ menu, or open the fine-tuning panel and click **Generate**, then **Save** when you like it.
 
 = Which Tết dates does it use? =
 
-The first day of the Lunar New Year in Vietnam (UTC+7) for 2027 to 2040, from 3 days before to 7 days after by default. Both numbers are editable.
+The first day of the Lunar New Year in Vietnam (UTC+7) for 2027 to 2040, from 3 days before to 7 days after by default. Both numbers are editable on the settings screen.
 
 = Can I use my own images? =
 
-Yes: choose the Custom images preset and add up to 8 images from the Media Library. PNG and WebP with transparency look best.
+Yes: add up to 8 images from the Media Library on the settings screen, then pick Custom images under Effect in the ❄ menu. PNG and WebP with transparency look best.
 
 = What happens to my data if I delete the plugin? =
 
@@ -90,11 +92,12 @@ Deleting the plugin removes its one settings option. Nothing else is stored.
 
 == Screenshots ==
 
-1. Snow on a page, with the live tuner open.
+1. Fresh snow on a page, with the fine-tuning panel open.
 2. Hoa mai and hoa đào petals for Lunar New Year, tumbling as they fall.
-3. The settings screen: when and where the effect runs, and who sees it.
-4. Custom images from the Media Library falling.
-5. Generate: the same page with two different seeds.
+3. The ❄ menu in the admin bar: effect, cursor, who sees it, when it turns off.
+4. Snow settling along the bottom of the screen.
+5. The settings screen: what the admin bar and the panel have set, then dates, pages and your own images.
+6. Custom images from the Media Library falling.
 
 == Changelog ==
 

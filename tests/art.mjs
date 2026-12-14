@@ -86,51 +86,43 @@ await json('pxfe_test_login=administrator');
 const imgs = [];
 for (const n of ['gift', 'star', 'ornament', 'bell']) imgs.push((await json(`pxfe_test_media=${n}.png`)).id);
 
-const snow = { preset: 'snow', colors: [{ c: '#ffffff', w: 1 }], edge: 0.35, edge_color: '#5e6560', size_min: 7, size_max: 28, density: 150, crystals: 0.7, speed: 55, sway: 18, tumble: 0 };
+const snow = { preset: 'snow-fresh', colors: [{ c: '#ffffff', w: 1 }], edge: 0.35, edge_color: '#5e6560', size_min: 5, size_max: 18, density: 140, crystals: 0.25, speed: 50, wind: 14, gusts: 0.3, sway: 14, tumble: 0, interaction: 'push', settle: false };
+const hover = async (p, ids) => {
+	for (const id of ids) {
+		await p.hover(`#wp-admin-bar-${id} > .ab-item`);
+		await p.waitForTimeout(400);
+	}
+};
+
+// 1: snow with the fine-tuning panel open.
 await set(snow);
-await shot(`${H}/?pxfe-tune`, join(ORG, 'screenshot-1.png'));
-console.log('screenshot-1 (snow + tuner)');
+await shot(`${H}/?pxfe-tune=1`, join(ORG, 'screenshot-1.png'));
+console.log('screenshot-1 (snow + fine-tuning panel)');
 
-await set({ preset: 'mai-dao', colors: [{ c: '#ffd23f', w: 1 }, { c: '#ffb7c5', w: 1 }], edge: 0.25, edge_color: '#7a5a2a', size_min: 16, size_max: 38, density: 70, speed: 45, sway: 40, tumble: 0.85, tumble_speed: 1.6, spin: 0.8 });
+// 2: hoa mai and hoa đào petals.
+await set({ preset: 'mai-dao', colors: [{ c: '#ffd23f', w: 1 }, { c: '#ffb7c5', w: 1 }], edge: 0.25, edge_color: '#7a5a2a', size_min: 16, size_max: 40, density: 60, speed: 45, wind: 10, sway: 40, tumble: 0.85, tumble_speed: 1.6, spin: 0.8, crystals: 0 });
 await shot(`${H}/`, join(ORG, 'screenshot-2.png'), 4000, null, anon);
-console.log('screenshot-2 (hoa mai + hoa đào)');
+console.log('screenshot-2 (mai + đào petals)');
 
-await set({ ...snow, start: '2026-12-14 10:00', end: '2026-12-26 23:59', audience: 'logged-in' });
-await shot(`${H}/wp-admin/options-general.php?page=pxfe`, join(ORG, 'screenshot-3.png'), 500, (p) =>
-	p.evaluate(() => {
-		const t = [...document.querySelectorAll('.pxui-rows__title')].find((e) => e.textContent.trim().toLowerCase() === 'when');
-		if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 40);
-	})
-);
-console.log('screenshot-3 (admin: When / Where)');
+// 3: the admin bar menu, Effect open.
+await set({ ...snow, end: '2026-12-26 23:59', audience: 'admins' });
+await shot(`${H}/?pxfe-tune=0`, join(ORG, 'screenshot-3.png'), 2500, (p) => hover(p, ['pxfe', 'pxfe-effect']));
+console.log('screenshot-3 (admin bar menu)');
 
-await set({ preset: 'custom', images: imgs.map((id, n) => ({ id, w: n === 0 ? 2 : 1 })), edge: 0, size_min: 22, size_max: 46, density: 45, speed: 50, sway: 30, tumble: 0.6, tumble_speed: 1.2, spin: 0.6 });
-await shot(`${H}/`, join(ORG, 'screenshot-4.png'), 5000, null, anon);
-console.log('screenshot-4 (custom images)');
+// 4: settle at the bottom.
+await set({ ...snow, preset: 'snow-still', wind: 0, gusts: 0, speed: 60, density: 160, settle: true, settle_height: 70, melt: 0.1 });
+await shot(`${H}/`, join(ORG, 'screenshot-4.png'), 9000, null, anon);
+console.log('screenshot-4 (settle)');
 
-// 5: the same page with two seeds, side by side.
-const half = await browser.newContext({ viewport: { width: 720, height: 900 } });
-for (const [n, seed] of [
-	[1, 11],
-	[2, 777],
-]) {
-	await set({ ...snow, seed, crystals: 1, size_min: 12, size_max: 40, density: 140, depth: 0.5, soft_near: 0.1, edge: 0.3 });
-	const p = await half.newPage();
-	await p.goto(`${H}/`, { timeout: 30000 });
-	await p.waitForTimeout(4000);
-	await p.screenshot({ path: `/tmp/pxfe-seed-${n}.png` });
-	await p.close();
-}
-await half.close();
-{
-	const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-	const b64 = async (f) => 'data:image/png;base64,' + (await readFile(f)).toString('base64');
-	await p.setContent(`<style>body{margin:0;display:flex;font:600 18px -apple-system,sans-serif}div{position:relative}span{position:absolute;left:16px;bottom:16px;background:#000b;color:#fff;padding:6px 12px;border-radius:4px}div+div{border-left:4px solid #fff}</style>
-		<div><img src="${await b64('/tmp/pxfe-seed-1.png')}"><span>Seed 11</span></div><div><img src="${await b64('/tmp/pxfe-seed-2.png')}" style="margin-left:-4px"><span>Seed 777</span></div>`);
-	await p.screenshot({ path: join(ORG, 'screenshot-5.png') });
-	await p.close();
-}
-console.log('screenshot-5 (two seeds)');
+// 5: the settings page.
+await set({ ...snow, start: '2026-12-14 10:00', end: '2026-12-26 23:59', audience: 'users', audience_users: ['admin'] });
+await shot(`${H}/wp-admin/options-general.php?page=pxfe`, join(ORG, 'screenshot-5.png'), 800);
+console.log('screenshot-5 (settings page)');
+
+// 6: custom images.
+await set({ preset: 'custom', images: imgs.map((id, n) => ({ id, w: n === 0 ? 2 : 1 })), edge: 0, size_min: 22, size_max: 46, density: 45, speed: 50, wind: 0, sway: 30, tumble: 0.6, tumble_speed: 1.2, spin: 0.6, settle: false });
+await shot(`${H}/`, join(ORG, 'screenshot-6.png'), 5000, null, anon);
+console.log('screenshot-6 (custom images)');
 
 await browser.close();
 server.close();
