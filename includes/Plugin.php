@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Boot: wire the admin surface. Instantiated once from the main file on
+ * Boot: wire the front end, the tuner, the REST route and the admin screen. Instantiated once from the main file on
  * plugins_loaded.
  */
 class Plugin {
@@ -22,6 +22,11 @@ class Plugin {
 	 */
 	private $admin;
 
+	/**
+	 * @var Frontend
+	 */
+	private $frontend;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -34,8 +39,15 @@ class Plugin {
 	}
 
 	public function boot() {
-		$this->admin = new Admin();
-		$this->admin->register();
+		$this->frontend = new Frontend();
+		$this->frontend->register();
+		( new Tuner() )->register();
+		( new Rest() )->register();
+
+		if ( is_admin() ) {
+			$this->admin = new Admin();
+			$this->admin->register();
+		}
 	}
 
 	/**
