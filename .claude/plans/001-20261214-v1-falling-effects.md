@@ -180,7 +180,7 @@ Decisions taken by the rules:
 - Generate lives in PHP (`Settings::generate()`), used by the admin screen and by the tuner through `POST /pxfe/v1/generate`, so there's one implementation.
 - Owner, mid-run (2026-12-14): the OGCG install must be visible to `phucbm` only, so "Who sees it" gained a fourth choice, `users` (Chosen users, `audience_users` = usernames).
 
-- Step 7: the PERXEL wordmark is cut from perxel/wp-ai-translate's banner master (`.claude/assets-src/perxel-wordmark.png`, made transparent); side-by-side in `.claude/assets-src/compare.png`.
+- Step 7 (redone 2026-12-14 on the owner's word): the banner and icon come from the shared sandbox `perxel/brand-assets` (entry `falling-effects`, PR there), the same template as AI Translate, captured at 4x into `.claude/assets-src/*-master.png`. The first hand-made HTML templates were dropped.
 - Step 9: CI green on the 1.0.0 commit (PHPCS + Plugin Check). `dist/perxel-falling-effects-1.0.0.zip` built. No tag, no release.
 
 Skipped (with the reason):
@@ -189,4 +189,4 @@ Skipped (with the reason):
 Left for the owner:
 - WordPress.org submission (`.claude/docs/wporg-submission.md`), tag and GitHub Release.
 - Merge perxel/wp-plugin-starter#10 (readme Tested up to 7.2).
-- Look at the listing art (`.wordpress-org/`, `.claude/assets-src/compare.png`); the icon's crystals and the font are matched by eye.
+- Merge the `falling-effects` entry PR in perxel/brand-assets.

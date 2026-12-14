@@ -1,9 +1,10 @@
-// Listing art and screenshots: screenshots 1-5 from WordPress Playground,
-// then the banner and icon masters from .claude/assets-src/*.html (with the
-// real engine falling across them), exported with sips.
+// Screenshots 1-5 for the listing, from WordPress Playground. The banner and
+// icon are not made here: they come from the shared perxel/brand-assets
+// sandbox (entry `falling-effects` in src/data/plugins.js), captured at 4x into
+// .claude/assets-src/*-master.png and exported with sips.
 // Run: perl -e 'alarm 600; exec @ARGV' node tests/art.mjs
 // Reuses a Playground on :9400 if one is running (see smoke.mjs), else starts one.
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -13,7 +14,6 @@ const root = new URL('..', import.meta.url).pathname;
 const PORT = 9400;
 const H = `http://127.0.0.1:${PORT}`;
 const ORG = join(root, '.wordpress-org');
-const SRC = join(root, '.claude/assets-src');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const server = createServer(async (req, res) => {
@@ -131,26 +131,6 @@ await half.close();
 	await p.close();
 }
 console.log('screenshot-5 (two seeds)');
-
-// Banner and icon masters, then the exact sizes.
-{
-	const p = await browser.newPage({ viewport: { width: 1544, height: 500 }, deviceScaleFactor: 2 });
-	await p.goto(`${S}/.claude/assets-src/template.html`);
-	await p.waitForTimeout(2500);
-	await p.screenshot({ path: join(SRC, 'banner-master.png') });
-	await p.close();
-	const q = await browser.newPage({ viewport: { width: 256, height: 256 }, deviceScaleFactor: 4 });
-	await q.goto(`${S}/.claude/assets-src/icon.html`);
-	await q.waitForTimeout(2500);
-	await q.screenshot({ path: join(SRC, 'icon-master.png'), omitBackground: true });
-	await q.close();
-}
-const sips = (...a) => execFileSync('sips', a, { stdio: 'ignore' });
-sips('-z', '500', '1544', join(SRC, 'banner-master.png'), '--out', join(ORG, 'banner-1544x500.png'));
-sips('-z', '250', '772', join(SRC, 'banner-master.png'), '--out', join(ORG, 'banner-772x250.png'));
-sips('-z', '256', '256', join(SRC, 'icon-master.png'), '--out', join(ORG, 'icon-256x256.png'));
-sips('-z', '128', '128', join(SRC, 'icon-master.png'), '--out', join(ORG, 'icon-128x128.png'));
-console.log('banner + icon');
 
 await browser.close();
 server.close();
