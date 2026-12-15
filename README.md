@@ -4,7 +4,11 @@ Lightweight WebGL snow, petals and any falling object, run from the admin bar, w
 
 ![Perxel Falling Effects](.wordpress-org/banner-1544x500.png)
 
-![Fresh snow, hoa mai and hoa đào petals, snow settling at the bottom and flakes pushed by the cursor](.wordpress-org/preview.gif)
+| | |
+|---|---|
+| ![Fresh snow](.wordpress-org/gif-snow.gif)<br>**Fresh snow**: big soft clumps on a light breeze | ![Blizzard](.wordpress-org/gif-blizzard.gif)<br>**Blizzard**: strong wind, streaks on the fastest flakes |
+| ![Hoa mai and hoa đào](.wordpress-org/gif-petals.gif)<br>**Hoa mai + hoa đào**: petals for Tết, tumbling in 3D | ![Settle at the bottom](.wordpress-org/gif-settle.gif)<br>**Settle at the bottom**: drifts that slowly melt |
+| ![Push away](.wordpress-org/gif-cursor.gif)<br>**Cursor: push away**: flakes move out of the way | ![Your own images](.wordpress-org/gif-images.gif)<br>**Your own images**: PNG, WebP or SVG from the Media Library |
 
 ## What it does
 
@@ -17,6 +21,28 @@ Lightweight WebGL snow, petals and any falling object, run from the admin bar, w
 - **When and where.** A start and end date (optionally every year, or the Lunar New Year dates for 2027-2040) and all, only or all-but-chosen pages.
 - **Preview on a live site.** Show it only to logged-in users, administrators or chosen users until you pick Everyone.
 - **Polite.** Pauses in hidden tabs, respects reduced motion, lowers its own count when slow, never blocks clicks, hidden from screen readers.
+
+## How to use
+
+Everything day to day is in the **❄ menu** in the admin bar, on any page of your site, for administrators. Each click saves at once and clears the page cache.
+
+**Pick the effect.** Seven kinds of snow, Tết petals, leaves, confetti, hearts or your own images. Below it: Settle at the bottom, Pause, Hide on phones.
+
+![The ❄ menu with the Effect list open](.wordpress-org/how-effect.png)
+
+**Choose who sees it.** Everyone, all logged-in users, all admins, or the users you tick, so you can try it on a live site first. **Turns off** sets the last day with a date picker.
+
+![Who sees it, with the list of users](.wordpress-org/how-who.png)
+
+**What the cursor does.** Push away, melt, vanish or swirl, or off.
+
+![The cursor menu](.wordpress-org/how-cursor.png)
+
+**Fine-tune the look.** "Show fine-tuning panel" opens a small panel on the page: colour, amount, size, speed, wind and outline, with **Generate** for a new look and **Save**.
+
+**Settings -> Falling Effects** keeps the rest: a start date, repeat (once, every year or every Tết), which pages, your own images, phones, reduced motion and a visitor button. The top shows what the menu and the panel have set.
+
+![The settings screen](.wordpress-org/how-settings.png)
 
 ## Install
 

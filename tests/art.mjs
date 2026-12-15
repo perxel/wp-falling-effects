@@ -106,6 +106,43 @@ await set({ ...snow, start: '2026-12-14 10:00', end: '2026-12-26 23:59', audienc
 await shot(`${H}/wp-admin/options-general.php?page=pxfe`, join(ORG, 'screenshot-5.png'), 800);
 console.log('screenshot-5 (settings page)');
 
+// README "How to use": the same two screens, cropped to the part that matters,
+// at 2x. Menu crops cover the ❄ menu and its open submenus (dark admin bar).
+const sharp = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await sharp.addCookies(await ctx.cookies());
+const crop = async (url, file, before, sels, pad = 40, maxH = 2000) => {
+	const p = await sharp.newPage();
+	await p.goto(url, { timeout: 30000, waitUntil: 'load' });
+	// Front-end shots: the showcase photo behind the menu instead of the test theme.
+	if (!url.includes('/wp-admin/')) {
+		await p.addStyleTag({ content: `.wp-site-blocks{visibility:hidden} html,body{background:#0b0f14 url(${S}/tests/showcase/photos/cabin-night.jpg) center/cover fixed !important}` });
+	}
+	if (before) await before(p);
+	await p.waitForTimeout(600);
+	await p.evaluate(() => window.scrollTo(0, 0));
+	const box = await p.evaluate((sels) => {
+		let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+		for (const sel of sels) for (const e of document.querySelectorAll(sel)) {
+			const r = e.getBoundingClientRect();
+			if (!r.width || !r.height || getComputedStyle(e).visibility === 'hidden') continue;
+			x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
+		}
+		return { x0, y0, x1, y1 };
+	}, sels);
+	const x = Math.max(0, box.x0 - pad), y = Math.max(0, box.y0 - pad);
+	await p.screenshot({ path: file, clip: { x, y, width: Math.min(1440 - x, box.x1 - x + pad), height: Math.min(maxH, box.y1 - y + pad) } });
+	await p.close();
+	console.log(file.split('/').pop());
+};
+await set({ ...snow, end: '2026-12-26 23:59', audience: 'admins' });
+const menu = ['#wp-admin-bar-pxfe > .ab-item', '#wp-admin-bar-pxfe > .ab-sub-wrapper'];
+// Pad 40: a band of the photo around the menu.
+await crop(`${H}/?pxfe-tune=0`, join(ORG, 'how-effect.png'), (p) => hover(p, ['pxfe', 'pxfe-effect']), [...menu, '#wp-admin-bar-pxfe-effect > .ab-sub-wrapper']);
+await crop(`${H}/?pxfe-tune=0`, join(ORG, 'how-who.png'), (p) => hover(p, ['pxfe', 'pxfe-who', 'pxfe-w-users']), [...menu, '#wp-admin-bar-pxfe-who > .ab-sub-wrapper', '#wp-admin-bar-pxfe-w-users > .ab-sub-wrapper']);
+await crop(`${H}/?pxfe-tune=0`, join(ORG, 'how-cursor.png'), (p) => hover(p, ['pxfe', 'pxfe-cursor']), [...menu, '#wp-admin-bar-pxfe-cursor > .ab-sub-wrapper']);
+await set({ ...snow, start: '2026-12-14 10:00', end: '2026-12-26 23:59', audience: 'users', audience_users: ['admin'] });
+await crop(`${H}/wp-admin/options-general.php?page=pxfe`, join(ORG, 'how-settings.png'), null, ['.pxui-rows'], 0, 720);
+await sharp.close();
 
 await browser.close();
 server.close();
