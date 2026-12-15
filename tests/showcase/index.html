@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perxel Falling Effects - showcase</title>
+<!--
+	The page the README GIF and the listing pictures are filmed on (tests/art.mjs):
+	one full-screen photo, the effect over it, a small label. No WordPress, no panel.
+	Open: python3 -m http.server 8765 in the repo, then
+	http://127.0.0.1:8765/tests/showcase/?scene=snow   (snow | settle | petals | cursor | images)
+	?label=0 hides the label. Photos: Pexels licence, see CREDITS.md.
+-->
+<style>
+	html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden; }
+	.photo { position: fixed; inset: 0; background: center / cover no-repeat; transition: opacity .8s; }
+	.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 8, 12, .55), rgba(5, 8, 12, 0) 45%); }
+	.label { position: fixed; left: 56px; bottom: 52px; color: #fff; font: 600 22px/1.25 "Inter", system-ui, -apple-system, sans-serif; letter-spacing: .1em; text-transform: uppercase; z-index: 1; }
+	.label small { display: block; margin-top: 8px; font-weight: 400; font-size: 19px; letter-spacing: .02em; text-transform: none; opacity: .8; }
+	/* Cursor scene: a ring where the pointer is (headless browsers draw no pointer). */
+	.ring { position: fixed; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%; z-index: 100000; pointer-events: none; display: none; }
+</style>
+</head>
+<body>
+<div class="photo" id="photo"></div>
+<div class="label" id="label"></div>
+<div class="ring" id="ring"></div>
+<script>
+	const q = new URLSearchParams(location.search);
+	const scene = q.get('scene') || 'snow';
+	// Every setting the engine reads; each scene starts from a preset's base look.
+	const defaults = {
+		enabled: true, preset: 'snow', seed: 20261225, images: [], colors: [{ c: '#ffffff', w: 1 }],
+		edge_color: '#5e6560', edge: 0, crystals: 0.3, size_min: 5, size_max: 18, opacity_min: 0.55, opacity_max: 0.95,
+		depth: 0.7, soft_near: 0.35, density: 70, max_count: 2000, speed: 45, wind: 0, gusts: 0, sway: 12, sway_freq: 0.3,
+		tumble: 0, tumble_speed: 1.5, spin: 0.3, z_index: 9999, interaction: 'off', radius: 140, hide_phones: false,
+		phone_density: 1, dpr_cap: 2, reduced_motion: 'off', auto_lower: false, toggle: false, toggle_corner: 'bottom-left',
+		streak: 0, settle: false, settle_height: 48, melt: 0.3,
+	};
+	const scenes = {
+		snow: { photo: 'cabin-night', preset: 'snow-fresh', label: ['Fresh snow', 'Big soft clumps on a light breeze'], s: { density: 70, wind: 8 } },
+		settle: { photo: 'cabin-snow', preset: 'snow-still', label: ['Settle at the bottom', 'Snow piles up in drifts and slowly melts'], s: { density: 120, size_min: 6, size_max: 20, speed: 70, settle: true, settle_height: 90, melt: 0.1 } },
+		petals: { photo: 'villa-dusk', preset: 'mai-dao', label: ['Hoa mai + hoa đào', 'Petals for Tết, tumbling in 3D'], s: { density: 75, size_min: 22, size_max: 50, wind: 14, gusts: 0.3 } },
+		cursor: { photo: 'cabin-night', preset: 'snow-light', label: ['Push away', 'Flakes move out of the cursor’s way'], s: { density: 150, size_min: 6, size_max: 20, opacity_min: 0.7, interaction: 'push', radius: 160, wind: 6 } },
+		images: { photo: 'villa-dusk', preset: 'custom', label: ['Your own images', 'Any PNG, WebP or SVG from the Media Library'], s: { density: 30, size_min: 24, size_max: 46 } },
+	};
+	const sc = scenes[scene] || scenes.snow;
+	fetch('presets.json').then((r) => r.json()).then((p) => {
+		const s = Object.assign({}, defaults, (p[sc.preset] || {}).base || {}, { preset: sc.preset }, sc.s);
+		if (q.get('json')) Object.assign(s, JSON.parse(q.get('json')));
+		document.getElementById('photo').style.backgroundImage = `url(photos/${sc.photo}.jpg)`;
+		document.getElementById('label').innerHTML = q.get('label') === '0' ? '' : `${sc.label[0]}<small>${sc.label[1]}</small>`;
+		if (sc.s.interaction && sc.s.interaction !== 'off') {
+			const ring = document.getElementById('ring');
+			addEventListener('pointermove', (e) => { ring.style.display = 'block'; ring.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; });
+		}
+		const img = scene === 'images' ? ['gift', 'star', 'ornament', 'bell'].map((n, i) => ({ u: `../fixtures/${n}.png`, w: i ? 1 : 2, id: i + 1 })) : [];
+		window.pxfeConfig = { s, from: null, to: null, img, tune: false, i18n: { on: 'on', off: 'off' } };
+		const js = document.createElement('script');
+		js.src = '../../assets/js/pxfe.min.js';
+		document.body.appendChild(js);
+	});
+</script>
+</body>
+</html>

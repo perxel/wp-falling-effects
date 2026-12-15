@@ -4,6 +4,8 @@ Lightweight WebGL snow, petals and any falling object, run from the admin bar, w
 
 ![Perxel Falling Effects](.wordpress-org/banner-1544x500.png)
 
+![Fresh snow, hoa mai and hoa đào petals, snow settling at the bottom and flakes pushed by the cursor](.wordpress-org/preview.gif)
+
 ## What it does
 
 - **Run it from the admin bar.** Logged in as an administrator, the ❄ menu at the top of every page picks the effect, what the cursor does, who sees it, when it turns off, and ticks Settle, Pause and Hide on phones. One click saves and clears the page cache.
@@ -15,12 +17,6 @@ Lightweight WebGL snow, petals and any falling object, run from the admin bar, w
 - **When and where.** A start and end date (optionally every year, or the Lunar New Year dates for 2027-2040) and all, only or all-but-chosen pages.
 - **Preview on a live site.** Show it only to logged-in users, administrators or chosen users until you pick Everyone.
 - **Polite.** Pauses in hidden tabs, respects reduced motion, lowers its own count when slow, never blocks clicks, hidden from screen readers.
-
-| | |
-|---|---|
-| ![Snow with the fine-tuning panel](.wordpress-org/screenshot-1.png) | ![Hoa mai and hoa đào petals](.wordpress-org/screenshot-2.png) |
-| ![The admin bar menu](.wordpress-org/screenshot-3.png) | ![Snow settling at the bottom](.wordpress-org/screenshot-4.png) |
-| ![The settings page](.wordpress-org/screenshot-5.png) | ![Custom images](.wordpress-org/screenshot-6.png) |
 
 ## Install
 

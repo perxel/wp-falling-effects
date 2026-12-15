@@ -1,4 +1,6 @@
-// Screenshots 1-5 for the listing, from WordPress Playground. The banner and
+// Listing screenshots 3 and 5 (the admin bar menu, the settings page), from
+// WordPress Playground. The effect pictures (1, 2, 4, 6) and the README GIF come
+// from tests/gif.mjs (a full-screen photo, no WordPress). The banner and
 // icon are not made here: they come from the shared perxel/brand-assets
 // sandbox (entry `falling-effects` in src/data/plugins.js), captured at 4x into
 // .claude/assets-src/*-master.png and exported with sips.
@@ -94,35 +96,16 @@ const hover = async (p, ids) => {
 	}
 };
 
-// 1: snow with the fine-tuning panel open.
-await set(snow);
-await shot(`${H}/?pxfe-tune=1`, join(ORG, 'screenshot-1.png'));
-console.log('screenshot-1 (snow + fine-tuning panel)');
-
-// 2: hoa mai and hoa đào petals.
-await set({ preset: 'mai-dao', colors: [{ c: '#ffd23f', w: 1 }, { c: '#ffb7c5', w: 1 }], edge: 0.25, edge_color: '#7a5a2a', size_min: 16, size_max: 40, density: 60, speed: 45, wind: 10, sway: 40, tumble: 0.85, tumble_speed: 1.6, spin: 0.8, crystals: 0 });
-await shot(`${H}/`, join(ORG, 'screenshot-2.png'), 4000, null, anon);
-console.log('screenshot-2 (mai + đào petals)');
-
 // 3: the admin bar menu, Effect open.
 await set({ ...snow, end: '2026-12-26 23:59', audience: 'admins' });
 await shot(`${H}/?pxfe-tune=0`, join(ORG, 'screenshot-3.png'), 2500, (p) => hover(p, ['pxfe', 'pxfe-effect']));
 console.log('screenshot-3 (admin bar menu)');
-
-// 4: settle at the bottom.
-await set({ ...snow, preset: 'snow-still', wind: 0, gusts: 0, speed: 60, density: 160, settle: true, settle_height: 70, melt: 0.1 });
-await shot(`${H}/`, join(ORG, 'screenshot-4.png'), 9000, null, anon);
-console.log('screenshot-4 (settle)');
 
 // 5: the settings page.
 await set({ ...snow, start: '2026-12-14 10:00', end: '2026-12-26 23:59', audience: 'users', audience_users: ['admin'] });
 await shot(`${H}/wp-admin/options-general.php?page=pxfe`, join(ORG, 'screenshot-5.png'), 800);
 console.log('screenshot-5 (settings page)');
 
-// 6: custom images.
-await set({ preset: 'custom', images: imgs.map((id, n) => ({ id, w: n === 0 ? 2 : 1 })), edge: 0, size_min: 22, size_max: 46, density: 45, speed: 50, wind: 0, sway: 30, tumble: 0.6, tumble_speed: 1.2, spin: 0.6, settle: false });
-await shot(`${H}/`, join(ORG, 'screenshot-6.png'), 5000, null, anon);
-console.log('screenshot-6 (custom images)');
 
 await browser.close();
 server.close();

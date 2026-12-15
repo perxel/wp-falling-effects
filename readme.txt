@@ -92,7 +92,7 @@ Deleting the plugin removes its one settings option. Nothing else is stored.
 
 == Screenshots ==
 
-1. Fresh snow on a page, with the fine-tuning panel open.
+1. Fresh snow over a full-screen photo.
 2. Hoa mai and hoa đào petals for Lunar New Year, tumbling as they fall.
 3. The ❄ menu in the admin bar: effect, cursor, who sees it, when it turns off.
 4. Snow settling along the bottom of the screen.
