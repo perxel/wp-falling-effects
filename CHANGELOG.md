@@ -3,6 +3,10 @@
 All notable changes to this plugin are documented here. This file mirrors the
 `== Changelog ==` section of `readme.txt` (keep the two in sync).
 
+## Unreleased
+
+* Fix: a blank strip 150 px tall under the footer on every page while Settle at the bottom is off (the pile's canvas sat in the page instead of pinned to the screen).
+
 ## 1.1.0
 
 * The admin bar's ❄ menu is the main control: effect (13 presets in groups), cursor, who sees it (everyone, logged-in users, admins or chosen users), when it turns off (a date picker), Settle, Pause and Hide on phones, the fine-tuning panel and the settings. Each change saves at once and clears the page cache.
