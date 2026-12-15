@@ -4,9 +4,7 @@ Lightweight WebGL snow, petals and any falling object, run from the admin bar, w
 
 ![Perxel Falling Effects](.wordpress-org/banner-1544x500.png)
 
-[![Watch the 1-minute demo on YouTube](.wordpress-org/video-thumb.jpg)](https://youtu.be/1Er_6toY9oc)
-
-**[▶ Watch the 1-minute demo](https://youtu.be/1Er_6toY9oc)**
+**[▶ Watch on YouTube](https://youtu.be/1Er_6toY9oc)** (1-minute demo)
 
 | | |
 |---|---|
