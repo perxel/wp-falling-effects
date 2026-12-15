@@ -110,6 +110,7 @@ Deleting the plugin removes its one settings option. Nothing else is stored.
 * The fine-tuning panel is simpler: the main controls first, the rest under Advanced, with hints and an unsaved marker. It stays open from page to page and keeps unsaved changes; it can be hidden without closing.
 * The settings page keeps only what isn't in the admin bar or the panel (start date, repeat, pages, your own images, phone density, reduced motion, visitor button, technical) and summarises the rest, so every setting lives in one place. Saving it leaves the other settings as they are. Repeat is one choice: once, every year or every Tết.
 * Faster start: the flake images are drawn in idle time after the page has loaded, so the effect no longer blocks the page.
+* Fix: a blank strip 150 px tall under the footer on every page while Settle at the bottom is off (the pile's canvas sat in the page instead of pinned to the screen).
 
 = 1.0.0 =
 * First release: snow, hoa mai, hoa đào, leaves, confetti, hearts and custom images; seeded looks with Generate; the live tuner; date window with yearly repeat and Tết dates; page targeting; "Who sees it" preview mode; reduced motion, auto-lower and a visitor button.
