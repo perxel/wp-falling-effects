@@ -12,6 +12,8 @@ Lightweight WebGL snow, petals and any falling object, run from the admin bar, w
 
 == Description ==
 
+https://youtu.be/1Er_6toY9oc
+
 Falling snow for Christmas, hoa mai and hoa đào petals for Lunar New Year, leaves, confetti, hearts, or any image you choose, drifting over your site. Light enough to leave on, and easy to make your own.
 
 **1. Run it from the admin bar.** Logged in as an administrator, the ❄ menu at the top of every page picks the effect, what the cursor does, who sees it and when it turns off, and ticks Settle at the bottom, Pause and Hide on phones. One click saves and clears the page cache. The settings screen keeps the rest: start date, repeat, pages, your own images.
