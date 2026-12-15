@@ -12,6 +12,9 @@ export function createPile() {
 	const c = document.createElement('canvas');
 	c.setAttribute('aria-hidden', 'true');
 	c.className = 'pxfe-pile';
+	// Pinned and hidden from the start: an unstyled canvas is a 300x150 block
+	// after the footer, a blank gap under every page while Settle is off.
+	c.style.cssText = 'position:fixed;left:0;right:0;bottom:0;width:100%;pointer-events:none;display:none';
 	const x = c.getContext('2d');
 	let w = 0;
 	let ch = 0;
